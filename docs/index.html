@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  var root = document.documentElement;
+  var key = "lstar-theme";
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch (e) {}
+  try {
+    var q = new URLSearchParams(location.search).get("theme");
+    if (q === "light" || q === "dark") stored = q;
+  } catch (e) {}
+  if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    function current() {
+      var t = root.getAttribute("data-theme");
+      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      return t;
+    }
+    function label() {
+      var t = current();
+      btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      btn.setAttribute("aria-label", t === "dark" ? "Switch to light appearance" : "Switch to dark appearance");
+      btn.textContent = t === "dark" ? "Light" : "Dark";
+    }
+    label();
+    btn.addEventListener("click", function () {
+      var t = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", t);
+      try { localStorage.setItem(key, t); } catch (e) {}
+      label();
+    });
+  });
+})();
+</script>
+  <title>Lambda Star (Λ*) — a language with energy, authority, and evidence in the type</title>
+  <meta name="description" content="Lambda Star (Λ*) is a research programming language in which energy, capability, and evidence are first-class and compiler-checked. Pre-release.">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="mark" href="index.html" aria-current="page">Λ*</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Language</a>
+        <a href="status.html">Status</a>
+        <a href="https://github.com/openIE-dev/lambda-star">Repository</a>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="hero wrap">
+      <p class="eyebrow">A programming language</p>
+      <h1 class="wordmark">Λ*</h1>
+      <p class="lede-name">Lambda Star</p>
+      <p class="lede">A language in which energy, authority, and evidence are part of the program, and are checked by the compiler. It is designed so that C and C++ are special cases of what it can express.</p>
+      <ul class="status-row">
+        <li>Research language</li>
+        <li>Pre-release</li>
+        <li>First public drop: site and README</li>
+      </ul>
+    </header>
+
+    <section id="about" class="wrap">
+      <h2>What it is</h2>
+      <p>Λ* is designed so that a program can state its cost in joules, the right to touch hardware, and the evidence behind an irreversible step — and so the compiler can check those statements. Deterministic automation is preferred to stochastic guessing.</p>
+      <p>It is designed so that anything expressible in C or C++ is expressible in Λ*. That is a design goal — containment, not replacement — the way a more general theory still has to recover a familiar one. What Λ* adds, and what they do not have as first-class values, is energy as a typed constraint, capability as a value, and evidence-gated effects.</p>
+      <p>Six phase-locked tiers — <code>@root</code>, <code>@flux</code>, <code>@epist</code>, <code>@tempo</code>, <code>@joule</code>, and <code>@sense</code> — are native constructs, not comments. The canonical serialization is the 64-byte LIQB1 wire format. The bit-level foundation is the Universal Coding Basis (UCB) v2.3.0 64-atom nucleus.</p>
+      <p>A standing design rule is that no C or C++ appear in the build or run path, including the host of the bootstrap seed. That is a goal. The path today is transitional and does not yet meet it. The current compiler record and the honest limits are on the <a href="status.html">status page</a>.</p>
+    </section>
+
+    <section id="syntax" class="wrap">
+      <h2>A taste of the language</h2>
+      <p>Authority is not ambient. Even a greeting takes an explicit capability:</p>
+      <figure class="ex">
+        <figcaption>From <code>01_hello.lstar</code></figcaption>
+        <pre><code><span class="kw">fn</span> <span class="fn">main</span>(io: Console) -&gt; () ! {Io} {
+    io.print(<span class="st">"hello, Λ*\n"</span>);
+}</code></pre>
+      </figure>
+      <p>Energy is a checked ceiling, graded by how the joules are known. Meter classes do not promote into one another. The numbers in examples are illustrative ceilings, not measured results:</p>
+      <figure class="ex">
+        <figcaption>From <code>04_energy_budget.lstar</code></figcaption>
+        <pre><code><span class="kw">fn</span> <span class="fn">dot</span>(a: &amp;[fix[16, 16]; 256], b: &amp;[fix[16, 16]; 256])
+    -&gt; fix[32, 32] ! {Exhausted}
+    <span class="at">@joule</span>(&lt;= 850uJ, meter = measured_j, shunt = <span class="st">"ti-ina238"</span>)
+    <span class="at">@flux</span>(repr = fixed, bits = 64)
+{
+    <span class="kw">let mut</span> acc: fix[32, 32] = 0;
+    <span class="kw">for</span> i <span class="kw">in</span> 0..256 {
+        acc += a[i] * b[i];
+    }
+    acc
+}</code></pre>
+      </figure>
+      <p>The physical chain is also in the language. Sampling is an explicit, typed step — rate, band, bit depth, and an energy charge — rather than a hidden driver default:</p>
+      <figure class="ex">
+        <figcaption>From <code>15_transducer_sample_reduce.lstar</code></figcaption>
+        <pre><code><span class="kw">fn</span> <span class="fn">digitize</span>(s: Signal[V]) -&gt; Samples[i32, 2000]
+    <span class="at">@sense</span>(stage = sample, rate = 2kHz, band = 500Hz, bits = 24, enob = 18)
+    <span class="at">@tempo</span>(period = 500us)
+    <span class="at">@joule</span>(&lt;= 2uJ, meter = est_j)
+{
+    sample(s, 2kHz, 24)
+}</code></pre>
+      </figure>
+    </section>
+
+    <section id="tiers" class="wrap">
+      <h2>Six phase-locked tiers</h2>
+      <p>A region of program text can carry clauses on every tier at once. The clauses are executable: they elaborate into constructs the compiler checks, rather than sitting beside the code as annotation.</p>
+      <ul class="tiers">
+        <li>
+          <span class="t">@root</span>
+          <p>Structure, layout, and units: the ordinary program text, plus placement, alignment, ABI, and dimension tags.</p>
+        </li>
+        <li>
+          <span class="t">@flux</span>
+          <p>Representation and precision: bit depth, exact or stochastic forms, and a viscosity policy when an energy ceiling binds.</p>
+        </li>
+        <li>
+          <span class="t">@epist</span>
+          <p>Four-valued evidence and proof status. <code>commit</code> proceeds only when evidence is affirmed; it does not guess.</p>
+        </li>
+        <li>
+          <span class="t">@tempo</span>
+          <p>Causal order, deadlines, and coupling: what must happen after what, and what it means to be late.</p>
+        </li>
+        <li>
+          <span class="t">@joule</span>
+          <p>Energy ceilings and meter class. A bound is a type-level constraint, graded as estimated, reported, or measured.</p>
+        </li>
+        <li>
+          <span class="t">@sense</span>
+          <p>The physical signal chain: transduction, recording, sampling, reduction, and actuation, with the physics the checker can enforce.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section id="liqb1">
+      <div class="wrap">
+        <h2>The 64-byte frame</h2>
+        <p>LIQB1 is the canonical wire format: a 64-byte, cache-line-sized frame with the magic <code>LIQB</code>. A whole program is a stream of frames (the TERM profile). TERM is an identity and interchange format. Nothing executes from it; execution goes through a native code generator.</p>
+      </div>
+      <div class="wrap-wide">
+      <figure class="frame">
+        <div class="frame-bar" role="img" aria-label="A 64-byte LIQB1 frame in eight-byte words: header at 0 to 8, at-root at 8 to 16, at-flux at 16 to 24, at-epist mu at 24 to 32, at-epist lambda at 32 to 40, at-tempo and at-joule together at 40 to 48, and a 16-byte integrity prefix at 48 to 64.">
+          <div class="seg s-hdr"><b>header</b><span>0–8</span></div>
+          <div class="seg s-root"><b>@root</b><span>8–16</span></div>
+          <div class="seg s-flux"><b>@flux</b><span>16–24</span></div>
+          <div class="seg s-mu"><b>@epist μ</b><span>24–32</span></div>
+          <div class="seg s-lam"><b>@epist λ</b><span>32–40</span></div>
+          <div class="seg s-tj"><b>@tempo + @joule</b><span>40–48</span></div>
+          <div class="seg s-int"><b>integrity</b><span>48–64</span></div>
+        </div>
+        <figcaption>Offsets are in bytes, as half-open ranges. <code>@sense</code> is packed into the existing fields; it does not add a sixth eight-byte word. A 16-byte integrity prefix occupies the last quarter of the frame.</figcaption>
+      </figure>
+      </div>
+    </section>
+
+    <section id="roadmap" class="wrap">
+      <h2>How this site will grow</h2>
+      <p>This first public drop is the README and this site. The language is developed in a private core, and work is copied here only in gated, tagged steps — when the checks pass and the claim is fit to stand in public. The public tree is meant to show the language getting better, with evidence behind each step.</p>
+      <ol class="steps">
+        <li><strong>Now.</strong> This site and the README. Research language, pre-release.</li>
+        <li><strong>Next.</strong> The language specification, grammar, and examples, promoted from the core.</li>
+        <li><strong>Then.</strong> The LIQB1 format, conformance tests, and the self-reproducing compiler record, with their hashes and logs.</li>
+        <li><strong>Alongside.</strong> A public decision log, and energy results that carry their evidence grade. Measured-joule figures are pending.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="index.html">Language</a>
+        <a href="status.html">Status</a>
+        <a href="https://github.com/openIE-dev/lambda-star">Repository</a>
+        <a href="https://github.com/openIE-dev/lambda-star/blob/main/LICENSE-APACHE">Apache-2.0</a>
+        <a href="https://github.com/openIE-dev/lambda-star/blob/main/LICENSE-MIT">MIT</a>
+      </nav>
+      <p>Λ* (Lambda Star) is dual-licensed under Apache-2.0 and MIT, at your option.</p>
+      <p>Copyright © 2026 Voyage Tracable, LLC.</p>
+    </div>
+  </footer>
+</body>
+</html>

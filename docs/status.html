@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  var root = document.documentElement;
+  var key = "lstar-theme";
+  var stored = null;
+  try { stored = localStorage.getItem(key); } catch (e) {}
+  try {
+    var q = new URLSearchParams(location.search).get("theme");
+    if (q === "light" || q === "dark") stored = q;
+  } catch (e) {}
+  if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
+  document.addEventListener("DOMContentLoaded", function () {
+    var btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+    function current() {
+      var t = root.getAttribute("data-theme");
+      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      return t;
+    }
+    function label() {
+      var t = current();
+      btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      btn.setAttribute("aria-label", t === "dark" ? "Switch to light appearance" : "Switch to dark appearance");
+      btn.textContent = t === "dark" ? "Light" : "Dark";
+    }
+    label();
+    btn.addEventListener("click", function () {
+      var t = current() === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", t);
+      try { localStorage.setItem(key, t); } catch (e) {}
+      label();
+    });
+  });
+})();
+</script>
+  <title>Status — Lambda Star (Λ*)</title>
+  <meta name="description" content="Current public-safe proof record for Lambda Star (Λ*): compiler suite, self-reproduction, and evidence grades. Research language, pre-release.">
+</head>
+<body class="page-status">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="mark" href="index.html">Λ*</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Language</a>
+        <a href="status.html" aria-current="page">Status</a>
+        <a href="https://github.com/openIE-dev/lambda-star">Repository</a>
+        <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="hero wrap">
+      <p class="eyebrow">Proof record</p>
+      <h1 class="page-title lede-name">Status</h1>
+      <p class="lede">Λ* is a research language and is pre-release. The figures below are the current record as of 6 December 2026, 1:23 PM (America/New_York). Full logs, images, and conformance artifacts will be promoted in a later tagged drop.</p>
+      <ul class="status-row">
+        <li>Research language</li>
+        <li>Pre-release</li>
+        <li>Compiler record: run 48</li>
+      </ul>
+    </header>
+
+    <section class="wrap">
+      <h2>Current gates</h2>
+      <div class="callout">
+        <p>A passing suite is not a production release, and it does not upgrade an evidence grade. Where a measurement has not been taken, this page says so.</p>
+      </div>
+      <div class="table-wrap">
+      <table id="status-gates">
+        <thead>
+          <tr>
+            <th scope="col">Gate</th>
+            <th scope="col">Record</th>
+            <th scope="col">Standing</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Compiler suite</th>
+            <td>Run 48: 202 tests passed, 0 failed, overall pass. The suite includes emulator boot checks.
+              <div class="when">6 December 2026, 12:47 PM–1:23 PM (America/New_York)</div></td>
+            <td class="grade grade-pass">Pass</td>
+          </tr>
+          <tr>
+            <th scope="row">Self-reproduction</th>
+            <td>The self-hosted compiler rebuilds itself to a fixed point: the second generation is byte-identical to the third. Rebuilding the first generation with the stack backend is also byte-identical.
+              <div class="when">Same run</div></td>
+            <td class="grade grade-pass">Pass</td>
+          </tr>
+          <tr>
+            <th scope="row">Independent interpreters</th>
+            <td>The chain was identical across seven independent interpreters: CPython 3.10.22, 3.11.18, 3.12.16, 3.13.18, 3.14.10, and 3.15.2, and PyPy 8.1.1.
+              <div class="when">Same run</div></td>
+            <td class="grade grade-pass">Pass</td>
+          </tr>
+          <tr>
+            <th scope="row">Bootstrap seed</th>
+            <td>The frozen seed used to build the first generation is unchanged in this record.
+              <div class="when">Same run</div></td>
+            <td class="grade grade-pass">Pass</td>
+          </tr>
+          <tr>
+            <th scope="row">Emulator boot</th>
+            <td>A firmware loader and a microkernel written in Λ* boot in an emulator. They have not been run on hardware.
+              <div class="when">As of this record</div></td>
+            <td class="grade grade-pending">Emulator only</td>
+          </tr>
+          <tr>
+            <th scope="row">LIQB1 / SCORE layout</th>
+            <td>The 64-byte SCORE layout follows the UCB v2.3.0 reference. A decoder has been checked against that reference. Conformance frames and the decoder source will be promoted later.
+              <div class="when">6 December 2026</div></td>
+            <td class="grade grade-pending">Checked; artifacts later</td>
+          </tr>
+          <tr>
+            <th scope="row">Energy, <code>reported_j</code></th>
+            <td>Experiments exist at the <code>reported_j</code> grade (a model-based meter, not a physical shunt). Detailed results will be promoted later, each with its evidence grade.
+              <div class="when">As of this record</div></td>
+            <td class="grade grade-pending">Artifacts later</td>
+          </tr>
+          <tr>
+            <th scope="row">Energy, <code>measured_j</code></th>
+            <td>No shunt measurement has been recorded. <code>measured_j</code> results are pending.
+              <div class="when">As of this record</div></td>
+            <td class="grade grade-pending">Pending</td>
+          </tr>
+          <tr>
+            <th scope="row">Zero C / C++ in the path</th>
+            <td>The design rule is that no C or C++ appear in the build or run path, including the host of the bootstrap seed. The path today is transitional and does not meet that rule.
+              <div class="when">As of this record</div></td>
+            <td class="grade grade-goal">Goal; not yet met</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>Hashes from run 48</h2>
+      <p>These hashes identify the current compiler record. The logs and binaries themselves are not in this first drop.</p>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">SHA-256</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Run log</th>
+            <td class="hash">3264b68236546bba461b74ea7bdd41a37f69645e993724e29b9808a4c0def0c0</td>
+          </tr>
+          <tr>
+            <th scope="row">First generation (c1a)</th>
+            <td class="hash">b1c71b68dd1edf41e03cdbc2143258b5f728ddb9ab32d5769128bc34e7cec3ff</td>
+          </tr>
+          <tr>
+            <th scope="row">Fixed point (c1b = c1c)</th>
+            <td class="hash">96c444202c1ff76f4fca4b87b843194dfb4bb336e5ce4236ff23ccf64dca8f1b</td>
+          </tr>
+          <tr>
+            <th scope="row">Frozen seed</th>
+            <td class="hash">d6dce32efd0ec2804a66d571618144d7ab34845ab12cfd474d625eb6fe2f36c5</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>How to read the energy grades</h2>
+      <p>An energy ceiling in Λ* is discharged against a named meter class. Classes are not added together, and a weaker class cannot satisfy a stronger bound.</p>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Class</th>
+            <th scope="col">Meaning</th>
+            <th scope="col">In this record</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>est_j</code></th>
+            <td>An estimated cost from a model in the compiler.</td>
+            <td>Used in examples and in static checking. Not a measurement.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>reported_j</code></th>
+            <td>A figure reported by a platform energy model (for example, a SoC interface such as RAPL).</td>
+            <td>Experiments exist. Detailed numbers are withheld until those artifacts are promoted.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>measured_j</code></th>
+            <td>A physical, shunt-grade measurement, identified with the meter that took it.</td>
+            <td>Pending. No shunt has been attached.</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <h2>The transitional path</h2>
+      <p>The zero-C/C++ rule is in force as a design requirement. The path today violates it. Known host-side dependencies include a CPython host for the frozen bootstrap seed and the interpreter matrix, the C and C++ toolchains that built those hosts, an emulator and firmware used in boot tests, and a Linux kernel as the present run host. Each is recorded as a known violation with a replacement plan, and is not claimed as fixed. Nothing is called a native path while those remain.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav aria-label="Footer">
+        <a href="index.html">Language</a>
+        <a href="status.html">Status</a>
+        <a href="https://github.com/openIE-dev/lambda-star">Repository</a>
+        <a href="https://github.com/openIE-dev/lambda-star/blob/main/LICENSE-APACHE">Apache-2.0</a>
+        <a href="https://github.com/openIE-dev/lambda-star/blob/main/LICENSE-MIT">MIT</a>
+      </nav>
+      <p>Λ* (Lambda Star) is dual-licensed under Apache-2.0 and MIT, at your option.</p>
+      <p>Copyright © 2026 Voyage Tracable, LLC.</p>
+    </div>
+  </footer>
+</body>
+</html>
