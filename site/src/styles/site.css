@@ -11,9 +11,11 @@
   --epist: #8a55d4;  /* how sure we are */
   --tempo: #d9940f;  /* when it happens */
   --joule: #dc4f37;  /* what it costs   */
+  --sense: #3a4550;  /* how it meets the physical world */
   --star: #dc4f37;
-  /* darker text shades of the five channels, for AA contrast on white */
+  /* darker text shades of the five field colours, for AA contrast on white */
   --root-ink: #4450cc; --flux-ink: #0a6f6b; --epist-ink: #6e3fbf; --tempo-ink: #855800; --joule-ink: #b2381f;
+  --sense-ink: #2c3540;
   --focus: #4a56d6;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -62,10 +64,11 @@ code { font: 500 .92em var(--mono); color: var(--ink); }
 figcaption { margin: 28px auto 0; max-width: 60ch; text-align: center; font-size: 14px; line-height: 1.55; color: var(--faint); }
 figcaption code { color: var(--muted); }
 
-/* legend */
-.legend { list-style: none; display: none; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin: 44px auto 0; padding: 0; max-width: 860px; }
+/* legend: shown on every width, so the sixth (longer) item stays readable */
+.legend { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; margin: 44px auto 0; padding: 0; max-width: 960px; }
 .legend li { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; color: var(--muted); }
 .legend li::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent); }
+.legend li.sense::before { background: transparent; box-shadow: none; border: 1.6px dotted var(--c); }
 
 /* contrast pair */
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 72px); max-width: 900px; margin: clamp(48px, 7vw, 80px) auto 0; }
@@ -102,6 +105,8 @@ figcaption code { color: var(--muted); }
 .svg-label { font: 500 17px var(--sans); fill: var(--muted); }
 .svg-small { font: 500 13px var(--sans); fill: var(--faint); letter-spacing: .02em; }
 .braid .svg-label.top { font-size: 18px; }
+.braid .ln.sense { stroke-width: 2px; }
+.braid .ln.sense-branch { stroke-width: 1.6px; }
 
 /* reveal on scroll */
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 1s ease, transform 1s cubic-bezier(.2,.7,.2,1); }
@@ -115,9 +120,9 @@ figcaption code { color: var(--muted); }
   .top nav .wide-only { display: none; }
   .hero { padding-top: 72px; }
   .braid .svg-label.top { display: none; }
-  .legend { display: flex; }
   .stage { margin-left: -12px; margin-right: -12px; }
   .braid .ln { stroke-width: 4.5px; }
+  .braid .ln.sense, .braid .ln.sense-branch { stroke-width: 2.6px; }
   .braid .svg-small { font-size: 22px; }
   .stack .svg-label { font-size: 24px; }
   .gauge .svg-label { font-size: 26px; }
@@ -140,7 +145,7 @@ figcaption code { color: var(--muted); }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
 @keyframes vt-in { from { opacity: 0; transform: translateY(14px); } }
 
-/* a thin five-colour line that fills as you read */
+/* a thin line in the five field colours that fills as you read */
 .scroll-line { position: fixed; z-index: 6; left: 0; top: 0; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0);
   background: linear-gradient(90deg, var(--root), var(--flux), var(--epist), var(--tempo), var(--joule)); pointer-events: none; }
 @supports (animation-timeline: scroll()) {

@@ -3,7 +3,7 @@
   --paper: #ffffff; --accent: #4a56d6; --accent-soft: #eef0fc;
   --ok: #0a6b67; --hold: #9a6a06; --warn: #c2412b; --name: #3d47b8; --kw: #4a56d6; --str: #0b7f7b;
   --code-bg: #f7f7f5; --code-line: #ececE8;
-  /* reader byte colours = the five channels of the landing page */
+  /* reader byte colours = the five field colours of the landing page */
   --c-hdr: #6c6c72; --c-root: var(--root-ink); --c-flux: var(--flux-ink); --c-mu: var(--epist-ink); --c-lam: #8a5ad0; --c-tj: var(--tempo-ink); --c-int: #5e5e66;
 }
 .wide-only { }
@@ -22,8 +22,9 @@
 code { font-size: .88em; }
 
 /* channel cards */
-.chan-cards { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; max-width: 1100px; margin: 48px auto 0; padding: 0; }
+.chan-cards { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-width: 980px; margin: 48px auto 0; padding: 0; }
 .chan-cards li { background: var(--soft); border-radius: 20px; padding: 22px 20px; border-top: 4px solid var(--c); }
+.chan-cards li.sense { border-top-style: dashed; }
 .chan-cards li > code { font-size: 16px; font-weight: 600; color: var(--ci); }
 .chan-cards p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); }
 

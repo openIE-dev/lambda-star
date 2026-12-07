@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import '../styles/eng.css';
 ---
-<Layout title="Λ* — for engineers" description="Inside Λ* (Lambda Star): the five channels, the 64-byte frame, energy as a checked type, a live frame reader, and a compiler anyone can rebuild. Research language, pre-release." page="engineers" bodyClass="sub-page">
+<Layout title="Λ* — for engineers" description="Inside Λ* (Lambda Star): the six channels, the 64-byte frame, energy as a checked type, a live frame reader, and a compiler anyone can rebuild. Research language, pre-release." page="engineers" bodyClass="sub-page">
 
     <section class="page-hero" aria-labelledby="pg-title">
       <p class="eyebrow">For engineers</p>
@@ -16,12 +16,12 @@ import '../styles/eng.css';
     <!-- Channel model -->
     <section class="band" id="model" aria-labelledby="mo-title">
       <div class="lead">
-        <h2 id="mo-title">Five channels, phase-locked.</h2>
-        <p>Any region of program text can carry clauses on all five channels at once. They elaborate into checked constructs, not comments.</p>
+        <h2 id="mo-title">Six channels, phase-locked.</h2>
+        <p>Any region of program text can carry clauses on all six channels at once. They elaborate into checked constructs, not comments.</p>
       </div>
       <figure class="stage">
         <svg id="tiers" class="tiers-svg" viewBox="0 0 1000 470" role="img" aria-labelledby="tiers-t">
-          <title id="tiers-t">One program region with five lanes beside it: @root structure, @flux representation, @epist evidence, @tempo order and time, @joule energy. A sixth dotted thread, @sense, rides across the lanes rather than adding one.</title>
+          <title id="tiers-t">One program region with six channels. Five lanes stand beside it: @root structure, @flux representation, @epist evidence, @tempo order and time, @joule energy. A sixth dotted thread, @sense, rides across the lanes and is packed into those same fields rather than taking a sixth word.</title>
         </svg>
       </figure>
       <ul class="chan-cards">
@@ -30,8 +30,8 @@ import '../styles/eng.css';
         <li style="--c:var(--epist);--ci:var(--epist-ink)"><code>@epist</code><p>Four-valued evidence. <code>commit</code> proceeds only when evidence is affirmed; it does not guess.</p></li>
         <li style="--c:var(--tempo);--ci:var(--tempo-ink)"><code>@tempo</code><p>Causal order, deadlines and coupling: what must follow what, and what late means.</p></li>
         <li style="--c:var(--joule);--ci:var(--joule-ink)"><code>@joule</code><p>Energy ceilings and meter class, as a type-level bound: estimated, reported or measured.</p></li>
+        <li class="sense" style="--c:var(--sense);--ci:var(--sense-ink)"><code>@sense</code><p>The physical signal chain: transduce, sample, reduce, actuate. A sixth channel in the language, packed into the existing five fields of the 64-byte frame; it does not add a sixth word.</p></li>
       </ul>
-      <p class="aside"><code>@sense</code>, the physical signal chain (transduce, sample, reduce, actuate), is folded into these five fields. It does not add a sixth.</p>
     </section>
 
     <!-- Frame -->

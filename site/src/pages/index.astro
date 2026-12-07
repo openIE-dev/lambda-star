@@ -16,25 +16,26 @@ import Layout from '../layouts/Layout.astro';
       </div>
     </section>
 
-    <!-- 2 · Centerpiece: five channels to silicon -->
+    <!-- 2 · Centerpiece: six channels to silicon -->
     <section class="band" id="channels" aria-labelledby="ch-title">
       <div class="lead">
-        <h2 id="ch-title">Five channels. One stream.</h2>
-        <p>Every value can carry five things at once. Λ* keeps all five in step, from the first line you write down to the chip.</p>
+        <h2 id="ch-title">Six channels. One stream.</h2>
+        <p>Every value can carry six things at once. Λ* keeps all six in step, from the first line you write down to the chip.</p>
       </div>
-      <ul class="legend" aria-label="The five channels">
+      <ul class="legend" aria-label="The six channels">
         <li style="--c:var(--root)">what it means</li>
         <li style="--c:var(--flux)">how it changes</li>
         <li style="--c:var(--epist)">how sure we are</li>
         <li style="--c:var(--tempo)">when it happens</li>
         <li style="--c:var(--joule)">what it costs</li>
+        <li class="sense" style="--c:var(--sense)">how it meets the physical world</li>
       </ul>
       <figure class="stage">
         <svg id="braid" class="braid" viewBox="0 0 1000 900" role="img" aria-labelledby="braid-t braid-d">
-          <title id="braid-t">Five channels flowing to silicon</title>
-          <desc id="braid-d">Five coloured streams, for meaning, change, certainty, time and energy, start apart at the top, braid together while staying in step, pass through a chip, and arrive together in one 64-byte frame, where each stream lights its own part.</desc>
+          <title id="braid-t">Six channels flowing to silicon</title>
+          <desc id="braid-d">Six streams start apart at the top: five solid coloured ones for meaning, change, certainty, time and energy, and a sixth dotted one for how the program meets the physical world. They braid together while staying in step, pass through a chip, and arrive together in one 64-byte frame. The five solid streams each light their own field; the dotted stream feeds into those same fields rather than taking a segment of its own.</desc>
         </svg>
-        <figcaption>In the language the five channels are named <code>@root</code>, <code>@flux</code>, <code>@epist</code>, <code>@tempo</code> and <code>@joule</code>. Together they fit in one 64-byte frame.</figcaption>
+        <figcaption>In the language the six channels are named <code>@root</code>, <code>@flux</code>, <code>@epist</code>, <code>@tempo</code>, <code>@joule</code> and <code>@sense</code>. The 64-byte frame holds them in five fields; <code>@sense</code> is packed into those fields, not given a word of its own.</figcaption>
       </figure>
     </section>
 
@@ -42,18 +43,18 @@ import Layout from '../layouts/Layout.astro';
     <section class="band soft" id="contrast" aria-labelledby="co-title">
       <div class="lead">
         <h2 id="co-title">Most code keeps one.</h2>
-        <p>In ordinary code only the value reaches the chip. What it meant, how sure it was, when it mattered and what it cost are lost on the way down.</p>
+        <p>In ordinary code only the value reaches the chip. What it meant, how sure it was, when it mattered, what it cost and how it met the world are lost on the way down.</p>
       </div>
       <div class="pair">
         <figure>
           <svg id="lossy" class="mini" viewBox="0 0 420 460" role="img" aria-labelledby="lossy-t">
-            <title id="lossy-t">Ordinary code: five streams enter, four fade away, and only the value reaches the chip.</title>
+            <title id="lossy-t">Ordinary code: six streams enter, five fade away, and only the value reaches the chip.</title>
           </svg>
           <figcaption>Ordinary code</figcaption>
         </figure>
         <figure>
           <svg id="whole" class="mini" viewBox="0 0 420 460" role="img" aria-labelledby="whole-t">
-            <title id="whole-t">Λ*: all five streams reach the chip together.</title>
+            <title id="whole-t">Λ*: all six streams reach the chip together. The dotted @sense thread is packed into the same five fields.</title>
           </svg>
           <figcaption>Λ*</figcaption>
         </figure>
@@ -77,7 +78,7 @@ import Layout from '../layouts/Layout.astro';
     <section class="band soft" id="touch" aria-labelledby="tf-title">
       <div class="lead">
         <h2 id="tf-title">Sixty-four bytes. Touch one.</h2>
-        <p>This is a real frame: one value, all five channels, sealed. Tap any byte to flip a bit and see what the frame says now.</p>
+        <p>This is a real frame: one value, all six channels packed into five fields, sealed. Tap any byte to flip a bit and see what the frame says now.</p>
       </div>
       <figure class="stage narrow touch">
         <div class="tf-wrap">

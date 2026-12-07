@@ -37,7 +37,7 @@ export function boot() {
   var scenes = [];
   /* on narrow screens, crop the wide drawings so their words stay readable */
   if (window.matchMedia && window.matchMedia("(max-width: 720px)").matches) {
-    [["braid", "120 60 760 830"], ["stack", "190 60 620 420"], ["gauge", "60 40 880 210"], ["depths", "40 20 920 340"]].forEach(function (v) {
+    [["braid", "70 50 860 840"], ["stack", "190 60 620 420"], ["gauge", "60 40 880 210"], ["depths", "40 20 920 340"]].forEach(function (v) {
       var s = document.getElementById(v[0]); if (s) s.setAttribute("viewBox", v[1]);
     });
   }
@@ -50,6 +50,8 @@ export function boot() {
     var halos = C.map(function (c) { return el("path", { fill: "none", "stroke-width": 9, "stroke-linecap": "round", style: "stroke:" + c }, glow); });
     var lines = C.map(function (c) { return el("path", { fill: "none", "stroke-width": 2, "stroke-linecap": "round", style: "stroke:" + c }, svg); });
     var sparks = C.map(function (c) { return el("circle", { r: 4.5, style: "fill:" + c }, svg); });
+    var senseLine = el("path", { fill: "none", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-dasharray": "3 8", opacity: 0.75, style: "stroke:var(--sense)" }, svg);
+    var senseSpark = el("circle", { r: 3.4, fill: "none", "stroke-width": 1.3, style: "stroke:var(--sense)" }, svg);
     /* the pointer gathers the threads where it rests; they relax when it leaves */
     var px = 0.5, py = 0.5, pull = 0, tx = 0.5, ty = 0.5, tp = 0, lastT = 0;
     var hero = svg.parentNode;
@@ -77,14 +79,28 @@ export function boot() {
         sparks[i].setAttribute("cx", (u * 1440).toFixed(1)); sparks[i].setAttribute("cy", Y(i, u, t).toFixed(1));
         sparks[i].setAttribute("opacity", (Math.sin(Math.PI * u) * 0.9).toFixed(3));
       });
+      /* sixth dotted thread: @sense, weaving through the five rather than taking its own band */
+      function Ys(u) {
+        var env = Math.sin(Math.PI * u);
+        var y = 300 + 60 * env * Math.sin(TAU * (1.3 * u) - 0.35 * t + Math.PI);
+        var g = pull * Math.exp(-Math.pow((u - px) / 0.16, 2));
+        return lerp(y, 520 * py, 0.62 * g);
+      }
+      senseLine.setAttribute("d", pathD(function (u) { return [u * 1440, Ys(u)]; }, 140));
+      var us = frac(t * 0.045 + 0.065);
+      senseSpark.setAttribute("cx", (us * 1440).toFixed(1));
+      senseSpark.setAttribute("cy", Ys(us).toFixed(1));
+      senseSpark.setAttribute("opacity", (Math.sin(Math.PI * us) * 0.85).toFixed(3));
     });
   })();
 
-  /* ---------- centerpiece: five channels to silicon ---------- */
+  /* ---------- centerpiece: six channels to silicon ---------- */
   (function () {
     var svg = document.getElementById("braid"); if (!svg) return;
-    var XS = [140, 320, 500, 680, 860];
-    var TARGET = [300, 380, 500, 600, 640];
+    var SENSE = "var(--sense)";
+    var XS = [100, 250, 400, 550, 700];          /* five field channels */
+    var XS_S = 850;                              /* @sense: a sixth start, no sixth field */
+    var TARGET = [300, 380, 500, 600, 640];      /* midpoints of the five frame fields */
     function P(i, u, t) {
       var xe = 500 + (i - 2) * 16;
       if (u <= 0.6) {
@@ -96,13 +112,35 @@ export function boot() {
       var s3 = (u - 0.7) / 0.3;
       return [lerp(xe, TARGET[i], smooth(0, 1, s3)), 700 + 96 * s3];
     }
+    /* @sense travels with the five, weaves across the chip, then splits into the existing fields */
+    function PSense(u, t, branch) {
+      var xe = 500;
+      if (u <= 0.6) {
+        var s = u / 0.6, c = smooth(0, 0.62, s);
+        var A = 40 * smooth(0.3, 0.66, s) * (1 - smooth(0.86, 1, s));
+        var w = A * Math.sin(TAU * 2.2 * s - 1.5 * t + Math.PI) + 16 * Math.sin(TAU * 1.15 * s - t);
+        return [lerp(XS_S, xe, c) + w, 92 + 448 * s];
+      }
+      if (u <= 0.7) {
+        var s2 = (u - 0.6) / 0.1;
+        return [xe + 28 * Math.sin(TAU * s2 - 1.5 * t), 540 + 160 * s2];
+      }
+      var s3 = (u - 0.7) / 0.3;
+      var tgt = branch >= 0 ? TARGET[branch] : 500;
+      return [lerp(xe, tgt, smooth(0, 1, s3)), 700 + 96 * s3];
+    }
     var gGhost = el("g", { opacity: 0.09 }, svg), gLine = el("g", {}, svg);
     var ghosts = [], lines = [], dots = [];
     C.forEach(function (c, i) {
-      el("text", { x: XS[i], y: 52, "text-anchor": "middle", "class": "svg-label top" }, svg).textContent = WORDS[i];
       el("circle", { cx: XS[i], cy: 84, r: 4, style: "fill:" + c }, svg);
       ghosts.push(el("path", { "class": "gh", fill: "none", "stroke-width": 12, "stroke-linecap": "round", style: "stroke:" + c }, gGhost));
       lines.push(el("path", { "class": "ln", fill: "none", "stroke-width": 3, "stroke-linecap": "round", opacity: 0.9, style: "stroke:" + c }, gLine));
+    });
+    el("circle", { cx: XS_S, cy: 84, r: 4, fill: "none", "stroke-width": 1.6, "stroke-dasharray": "2 2", style: "stroke:" + SENSE }, svg);
+    var senseMain = el("path", { "class": "ln sense", fill: "none", "stroke-width": 2, "stroke-linecap": "round", "stroke-dasharray": "3 7", opacity: 0.9, style: "stroke:" + SENSE }, gLine);
+    var senseGhost = el("path", { "class": "gh", fill: "none", "stroke-width": 10, "stroke-linecap": "round", "stroke-dasharray": "3 7", style: "stroke:" + SENSE }, gGhost);
+    var branches = TARGET.map(function () {
+      return el("path", { "class": "ln sense-branch", fill: "none", "stroke-width": 1.6, "stroke-linecap": "round", "stroke-dasharray": "2 6", opacity: 0.7, style: "stroke:" + SENSE }, gLine);
     });
     /* chip */
     var chip = el("g", {}, svg);
@@ -120,7 +158,7 @@ export function boot() {
     var die = el("rect", { x: 440, y: 570, width: 120, height: 100, rx: 10, fill: "#1b1b1d" }, chip);
     var lanes = C.map(function (c, i) { return el("rect", { x: 500 + (i - 2) * 16 - 3, y: 578, width: 6, height: 84, rx: 3, style: "fill:" + c }, chip); });
     el("text", { x: 386, y: 625, "text-anchor": "end", "class": "svg-small" }, svg).textContent = "silicon";
-    /* frame */
+    /* frame: five field groups plus header and integrity; no sixth segment */
     var cells = [];
     for (var b = 0; b < 64; b++) {
       var col = b < 8 ? "#c4c4ca" : b < 16 ? C[0] : b < 24 ? C[1] : b < 40 ? C[2] : b < 44 ? C[4] : b < 48 ? C[3] : "#b3b3bb";
@@ -135,12 +173,25 @@ export function boot() {
         dots.push({ i: i, k: k, halo: el("circle", { r: 12, opacity: 0.16, style: "fill:" + c }, gDot), core: el("circle", { r: 5.5, style: "fill:" + c }, gDot) });
       }
     });
+    var senseDots = [];
+    for (var k = 0; k < K; k++) {
+      senseDots.push({ k: k, halo: el("circle", { r: 10, fill: "none", "stroke-width": 1.4, "stroke-dasharray": "2 2", style: "stroke:" + SENSE }, gDot), core: el("circle", { r: 3.6, fill: "none", "stroke-width": 1.5, style: "stroke:" + SENSE }, gDot) });
+    }
+    var branchDots = [];
+    for (var i = 0; i < 5; i++) {
+      branchDots.push({ i: i, halo: el("circle", { r: 7, fill: "none", "stroke-width": 1, "stroke-dasharray": "1.5 2", style: "stroke:" + SENSE }, gDot), core: el("circle", { r: 2.8, fill: "none", "stroke-width": 1.3, style: "stroke:" + SENSE }, gDot) });
+    }
     var SPEED = 0.11;
     scene(svg, function (t) {
       for (var i = 0; i < 5; i++) {
         var d = pathD(function (u) { return P(i, u, t); }, 110);
         lines[i].setAttribute("d", d); ghosts[i].setAttribute("d", d);
       }
+      var dMain = pathD(function (u) { return PSense(Math.min(u, 0.7), t, -1); }, 90);
+      senseMain.setAttribute("d", dMain); senseGhost.setAttribute("d", dMain);
+      branches.forEach(function (br, i) {
+        br.setAttribute("d", pathD(function (u) { return PSense(0.7 + 0.3 * u, t, i); }, 40));
+      });
       var flash = 0, inChip = 0;
       dots.forEach(function (o) {
         var u = frac(t * SPEED + o.k / K);          /* same u for all five: lockstep */
@@ -153,6 +204,22 @@ export function boot() {
           inChip = Math.max(inChip, smooth(0.57, 0.62, u) * (1 - smooth(0.68, 0.73, u)));
         }
       });
+      senseDots.forEach(function (o) {
+        var u = frac(t * SPEED + o.k / K);
+        var uMain = Math.min(u, 0.7);
+        var p = PSense(uMain, t, -1);
+        var vis = smooth(0, 0.04, u) * (1 - smooth(0.68, 0.74, u));
+        o.core.setAttribute("cx", p[0]); o.core.setAttribute("cy", p[1]); o.core.setAttribute("opacity", vis);
+        o.halo.setAttribute("cx", p[0]); o.halo.setAttribute("cy", p[1]); o.halo.setAttribute("opacity", 0.85 * vis);
+      });
+      /* one spark per field, in step, after the thread has passed the chip */
+      var uB = frac(t * SPEED);
+      var visB = smooth(0.7, 0.76, uB) * (1 - smooth(0.97, 1, uB));
+      branchDots.forEach(function (o) {
+        var p = PSense(Math.max(uB, 0.7), t, o.i);
+        o.core.setAttribute("cx", p[0]); o.core.setAttribute("cy", p[1]); o.core.setAttribute("opacity", visB);
+        o.halo.setAttribute("cx", p[0]); o.halo.setAttribute("cy", p[1]); o.halo.setAttribute("opacity", 0.8 * visB);
+      });
       cells.forEach(function (c) { c.r.setAttribute("opacity", (0.26 + 0.74 * flash * (c.ch < 0 ? 0.75 : 1)).toFixed(3)); });
       lanes.forEach(function (l) { l.setAttribute("opacity", (0.35 + 0.65 * inChip).toFixed(3)); });
       die.setAttribute("fill", inChip > 0.5 ? "#232330" : "#1b1b1d");
@@ -162,7 +229,9 @@ export function boot() {
   /* ---------- contrast: ordinary code vs Λ* ---------- */
   function mini(id, keepAll) {
     var svg = document.getElementById(id); if (!svg) return;
-    var XS = [70, 140, 210, 280, 350];
+    var SENSE = "var(--sense)";
+    var XS = [50, 114, 178, 242, 306];
+    var XS_S = 370;
     var defs = el("defs", {}, svg);
     function P(i, u, t) {
       var xe = 210 + (i - 2) * 12;
@@ -172,6 +241,18 @@ export function boot() {
         return [lerp(XS[i], xe, c) + A * Math.sin(TAU * 1.4 * s - 1.5 * t + i * TAU / 5), 40 + 290 * s];
       }
       return [xe, 330 + 60 * (u - 0.75) / 0.25];
+    }
+    function PSense(u, t) {
+      var xe = 210;
+      if (u <= 0.75) {
+        var s = u / 0.75, c = smooth(0, 0.95, s);
+        var A = 18 * Math.sin(Math.PI * s) * c;
+        var w = A * Math.sin(TAU * 1.4 * s - 1.5 * t + Math.PI) + 8 * Math.sin(TAU * s - t);
+        return [lerp(XS_S, xe, c) + w, 40 + 290 * s];
+      }
+      /* after arriving, dissolve across the five lanes rather than taking a sixth */
+      var s3 = (u - 0.75) / 0.25;
+      return [xe + 24 * Math.sin(TAU * 0.5 * s3), 330 + 60 * s3];
     }
     var lines = [], dots = [], fadeAt = [];
     C.forEach(function (c, i) {
@@ -188,20 +269,34 @@ export function boot() {
       }
       lines.push(el("path", { fill: "none", "stroke-width": 3, "stroke-linecap": "round", style: stroke }, svg));
     });
+    el("circle", { cx: XS_S, cy: 32, r: 4, fill: "none", "stroke-width": 1.5, "stroke-dasharray": "2 2", style: "stroke:" + SENSE }, svg);
+    var senseFade = keepAll ? 2 : 0.20 + 5 * 0.07;
+    var senseStroke = "stroke:" + SENSE;
+    if (!keepAll) {
+      var gs = el("linearGradient", { id: id + "gs", gradientUnits: "userSpaceOnUse", x1: 0, y1: 40, x2: 0, y2: 40 + 290 * senseFade / 0.75 }, defs);
+      el("stop", { offset: "0", "stop-opacity": 1, style: "stop-color:" + SENSE }, gs);
+      el("stop", { offset: "1", "stop-opacity": 0, style: "stop-color:" + SENSE }, gs);
+      senseStroke = "stroke:url(#" + id + "gs)";
+    }
+    var senseLine = el("path", { fill: "none", "stroke-width": 2, "stroke-linecap": "round", "stroke-dasharray": "3 6", style: senseStroke }, svg);
     el("rect", { x: 150, y: 330, width: 120, height: 80, rx: 14, fill: "#ffffff", stroke: "#d4d4cf", "stroke-width": 1.5 }, svg);
     el("rect", { x: 168, y: 344, width: 84, height: 52, rx: 8, fill: "#1b1b1d" }, svg);
     var lanes = C.map(function (c, i) {
       return el("rect", { x: 210 + (i - 2) * 12 - 2.5, y: 350, width: 5, height: 40, rx: 2.5, style: "fill:" + c, opacity: (keepAll || i === 0) ? 1 : 0.08 }, svg);
     });
-    el("text", { x: 210, y: 445, "text-anchor": "middle", "class": "svg-small" }, svg).textContent = keepAll ? "five of five arrive" : "one of five arrives";
+    el("text", { x: 210, y: 445, "text-anchor": "middle", "class": "svg-small" }, svg).textContent = keepAll ? "six of six arrive" : "one of six arrives";
     C.forEach(function (c, i) {
       for (var k = 0; k < 2; k++) dots.push({ i: i, k: k, e: el("circle", { r: 5, style: "fill:" + c }, svg) });
     });
+    var senseDots = [];
+    for (var k = 0; k < 2; k++) senseDots.push({ k: k, e: el("circle", { r: 3.4, fill: "none", "stroke-width": 1.4, style: "stroke:" + SENSE }, svg) });
     scene(svg, function (t) {
       for (var i = 0; i < 5; i++) {
         var lim = Math.min(1, fadeAt[i]);   /* a lost stream is drawn only until it has faded out */
         lines[i].setAttribute("d", pathD(function (u) { return P(i, u * lim, t); }, 70));
       }
+      var slim = Math.min(1, senseFade);
+      senseLine.setAttribute("d", pathD(function (u) { return PSense(u * slim, t); }, 70));
       dots.forEach(function (o) {
         var u = frac(t * 0.14 + o.k / 2);
         var p = P(o.i, u, t);
@@ -209,8 +304,16 @@ export function boot() {
         if (fadeAt[o.i] < 2) vis *= 1 - smooth(fadeAt[o.i] * 0.5, fadeAt[o.i], u);
         o.e.setAttribute("cx", p[0]); o.e.setAttribute("cy", p[1]); o.e.setAttribute("opacity", vis.toFixed(3));
       });
+      senseDots.forEach(function (o) {
+        var u = frac(t * 0.14 + o.k / 2);
+        var p = PSense(u, t);
+        var vis = smooth(0, 0.05, u) * (1 - smooth(0.9, 0.98, u));
+        if (senseFade < 2) vis *= 1 - smooth(senseFade * 0.5, senseFade, u);
+        o.e.setAttribute("cx", p[0]); o.e.setAttribute("cy", p[1]); o.e.setAttribute("opacity", vis.toFixed(3));
+      });
     });
   }
+
   mini("lossy", false);
   mini("whole", true);
 
@@ -226,8 +329,9 @@ export function boot() {
       var g = el("g", { transform: "translate(" + sp.x + " " + sp.y + ") scale(" + sp.s + ")" }, svg);
       el("circle", { cx: 0, cy: 0, r: 96, fill: "#ffffff", stroke: "#e6e6e1", "stroke-width": 1.5 / sp.s }, g);
       var ps = C.map(function (c) { return el("path", { fill: "none", "stroke-width": 3.2 / sp.s * 0.9, "stroke-linecap": "round", style: "stroke:" + c }, g); });
+      var senseP = el("path", { fill: "none", "stroke-width": 2 / sp.s, "stroke-linecap": "round", "stroke-dasharray": (3 / sp.s) + " " + (6 / sp.s), style: "stroke:var(--sense)" }, g);
       el("text", { x: 0, y: 132 / 1, "text-anchor": "middle", "class": "svg-label", style: "font-size:calc(var(--dl, 17px) / " + sp.s + ")" }, g).textContent = names[n];
-      return { g: g, ps: ps, ring: g.firstChild };
+      return { g: g, ps: ps, senseP: senseP, ring: g.firstChild };
     });
     var len = conn.getTotalLength ? conn.getTotalLength() : 0;
     scene(svg, function (t) {
@@ -238,6 +342,10 @@ export function boot() {
             return [x, 30 * env * Math.sin(TAU * 1.5 * u - 1.2 * t + i * TAU / 5) + (i - 2) * 3 * (1 - env)];
           }, 48));
         });
+        G.senseP.setAttribute("d", pathD(function (u) {
+          var x = -64 + 128 * u, env = Math.sin(Math.PI * u);
+          return [x, 30 * env * Math.sin(TAU * 1.5 * u - 1.2 * t + Math.PI)];
+        }, 48));
       });
       if (len) {
         var f = frac(t * 0.16), pt = conn.getPointAtLength(f * len);
@@ -343,7 +451,7 @@ export function boot() {
   var TECH = ["@root", "@flux", "@epist", "@tempo", "@joule"];
   var PLAIN = ["structure", "representation", "evidence", "order and time", "energy"];
 
-  /* channel model: one region, five lanes in lockstep, @sense riding across */
+  /* channel model: one region, six channels; five lanes in lockstep, @sense riding across */
   (function () {
     var svg = document.getElementById("tiers"); if (!svg) return;
     var W = NARROW ? 560 : 1000, H = 470, fs = NARROW ? 21 : 17;
@@ -368,7 +476,11 @@ export function boot() {
     });
     var sense = el("path", { fill: "none", stroke: "#1b1b1d", "stroke-width": 1.6, "stroke-dasharray": "2 7", "stroke-linecap": "round", opacity: 0.55 }, svg);
     var sx0 = lx0 + (lx1 - lx0) * 0.55;
-    txt(svg, NARROW ? sx0 - 40 : sx0 + 20, 448, "@sense rides across, in the same fields", "svg-tiny", { style: "font-size:" + (fs - 3) + "px", "text-anchor": NARROW ? "middle" : "start" });
+    var capX = NARROW ? (lx0 + lx1) / 2 : lx0;
+    var capA = NARROW ? "middle" : "start";
+    var capS = "font-size:" + (fs - 3) + "px";
+    txt(svg, capX, 428, "@sense rides across,", "svg-tiny", { style: capS, "text-anchor": capA });
+    txt(svg, capX, 448, "packed into the same fields", "svg-tiny", { style: capS, "text-anchor": capA });
     scene(svg, function (t) {
       dots.forEach(function (o) {
         var u = frac(t * 0.12 + o.k / 3);
