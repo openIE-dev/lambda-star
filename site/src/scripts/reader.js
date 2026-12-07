@@ -1,7 +1,10 @@
-/* Λ* hero page: the frame reader and the Act 1 widget. Plain JavaScript, no dependencies. */
-(function () {
+/* Λ* engineers page: the frame reader and the Act 1 widget. The reader itself is
+   Rust compiled to WebAssembly (site/wasm); this file draws what it reports. */
+import FR from "../data/frames.json";
+import { loadLiqb1 } from "./liqb1.js";
+
+function start(L) {
   "use strict";
-  var L = window.LstarLiqb1, FR = window.LSTAR_FRAMES;
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -225,7 +228,7 @@
   var NJ_PER_BIT = 20, CEIL_NJ = 50000, MAXBITS = 9600;
   var sl = $("bits"), outc = $("a1code"), outv = $("a1verdict"), bar1 = $("a1bar");
   function a1() {
-    var bits = +sl.value, nj = bits * NJ_PER_BIT, over = nj > CEIL_NJ;
+    var bits = +sl.value, v = L.admit(bits, NJ_PER_BIT, CEIL_NJ), nj = v.cost, over = v.refused;   /* the rule runs in Rust */
     $("a1bits").textContent = bits.toLocaleString("en-US");
     outc.innerHTML = "<span class='kw'>fn</span> <span class='fn'>send_raw</span>(r: &amp;Cap[Radio[Ble1M]], w: &amp;[i32; 320]) ! {Radio}\n" +
       "    <span class='at'>@sense</span>(stage = transmit, link = ble_1m, link_bits = 20000, <b>air_bits = " + bits + "</b>, j_per_bit = 20nJ)\n" +
@@ -237,4 +240,11 @@
     bar1.firstElementChild.className = over ? "over" : "";
   }
   sl.addEventListener("input", a1); a1();
-})();
+}
+
+const panel = document.getElementById("panel");
+if (panel) {
+  panel.setAttribute("aria-busy", "true");
+  loadLiqb1().then((L) => { panel.removeAttribute("aria-busy"); start(L); },
+    (e) => { panel.removeAttribute("aria-busy"); panel.textContent = "The frame reader could not start in this browser (" + e.message + ")."; });
+}

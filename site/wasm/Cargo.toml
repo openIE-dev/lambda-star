@@ -1,0 +1,28 @@
+[package]
+name = "lstar-site-wasm"
+description = "The Λ* site's one WASM boundary: the LIQB1 64-byte frame reader (SCORE and TERM, with BLAKE3 integrity) and the deterministic energy-admission rule."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0 OR MIT"
+publish = false
+
+[lib]
+# cdylib for wasm-pack; rlib so `cargo test` can run the host tests.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2"
+
+[dev-dependencies]
+blake3 = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = false
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = ["-Oz", "--enable-bulk-memory", "--enable-nontrapping-float-to-int"]

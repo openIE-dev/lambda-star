@@ -1,0 +1,73 @@
+---
+import '../styles/site.css';
+
+interface Props {
+  title: string;
+  description: string;
+  page: 'language' | 'engineers' | 'status';
+  bodyClass?: string;
+}
+const { title, description, page, bodyClass } = Astro.props;
+const canonical = new URL(page === 'language' ? '/' : `/${page}.html`, Astro.site).href;
+const nav = [
+  { id: 'language', href: 'index.html', label: 'Language' },
+  { id: 'engineers', href: 'engineers.html', label: 'For engineers' },
+  { id: 'status', href: 'status.html', label: 'Status' },
+];
+const repo = 'https://github.com/openIE-dev/lambda-star';
+const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext x=%222%22 y=%2252%22 font-size=%2252%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%231b1b1d%22%3E%CE%9B%3C/text%3E%3Ctext x=%2236%22 y=%2240%22 font-size=%2236%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%23dc4f37%22%3E*%3C/text%3E%3C/svg%3E";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonical}>
+  <meta property="og:site_name" content="Λ* (Lambda Star)">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content={canonical}>
+  <link rel="icon" href={icon}>
+  <slot name="head" />
+</head>
+<body class={bodyClass}>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="scroll-line" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="index.html" aria-label="Λ* home"><span>Λ</span><i>*</i></a>
+      <nav aria-label="Primary">
+        {nav.map((n) => <a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a>)}
+        <a class="wide-only" href={repo}>Repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="foot-in">
+      <nav aria-label="Footer">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+        <a href={repo}>Repository</a>
+        <a href={`${repo}/blob/main/LICENSE-APACHE`}>Apache-2.0</a>
+        <a href={`${repo}/blob/main/LICENSE-MIT`}>MIT</a>
+      </nav>
+      <p>Λ* (Lambda Star) is dual-licensed under Apache-2.0 and MIT, at your option.</p>
+      <p>Copyright © 2026 Voyage Tracable, LLC.</p>
+    </div>
+  </footer>
+  <script>
+    import { boot } from '../scripts/scenes.js';
+    boot();
+  </script>
+</body>
+</html>

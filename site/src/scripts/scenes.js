@@ -1,8 +1,14 @@
-/* Λ* landing page animations. Hand-made SVG, plain JavaScript, no dependencies.
-   Every frame is a pure function of time t, so the drawing is deterministic.
+/* Λ* page animations. Hand-made SVG; every frame is a pure function of time t (and, in
+   the hero, of where the pointer last rested), so the drawing is deterministic.
    ?t=<seconds> freezes the clock at t (used for previews). */
-(function () {
-  "use strict";
+var pending = [], adder = null;
+/** Add a drawing to the shared clock: draw(t) is called with the same t as every other scene. */
+export function addScene(node, draw) { if (adder) adder(node, draw); else pending.push([node, draw]); }
+/** True when motion is off: reduced motion, or a frozen ?t= preview. */
+export function still() { var q = new URLSearchParams(location.search); return q.has("t") || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+
+export function boot() {
+  if (window.__lsBooted) return; window.__lsBooted = true;
   var NS = "http://www.w3.org/2000/svg";
   var C = ["var(--root)", "var(--flux)", "var(--epist)", "var(--tempo)", "var(--joule)"];
   var WORDS = ["what it means", "how it changes", "how sure we are", "when it happens", "what it costs"];
@@ -40,15 +46,36 @@
   /* ---------- hero threads ---------- */
   (function () {
     var svg = document.getElementById("hero-threads"); if (!svg) return;
+    var glow = el("g", { opacity: 0.18 }, svg);
+    var halos = C.map(function (c) { return el("path", { fill: "none", "stroke-width": 9, "stroke-linecap": "round", style: "stroke:" + c }, glow); });
     var lines = C.map(function (c) { return el("path", { fill: "none", "stroke-width": 2, "stroke-linecap": "round", style: "stroke:" + c }, svg); });
+    var sparks = C.map(function (c) { return el("circle", { r: 4.5, style: "fill:" + c }, svg); });
+    /* the pointer gathers the threads where it rests; they relax when it leaves */
+    var px = 0.5, py = 0.5, pull = 0, tx = 0.5, ty = 0.5, tp = 0, lastT = 0;
+    var hero = svg.parentNode;
+    if (q.has("pull")) { var pp = q.get("pull").split(","); tx = +pp[0] || 0.5; ty = +pp[1] || 0.5; tp = 1; }
+    if (!STILL && hero && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+      hero.addEventListener("pointermove", function (e) {
+        var r = svg.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; tp = 1;
+      });
+      hero.addEventListener("pointerleave", function () { tp = 0; });
+    }
+    function Y(i, u, t) {
+      var env = Math.sin(Math.PI * u);
+      var y = 300 + (i - 2) * 26 * (1 - 0.7 * env) + 60 * env * Math.sin(TAU * (1.3 * u) - 0.35 * t + i * TAU / 5);
+      var g = pull * Math.exp(-Math.pow((u - px) / 0.16, 2));
+      return lerp(y, 520 * py + (i - 2) * 7, 0.62 * g);
+    }
     scene(svg, function (t) {
+      var dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t;
+      var k = 1 - Math.exp(-dt * 5);
+      px = lerp(px, tx, k); py = lerp(py, ty, k); pull = lerp(pull, tp, k * 0.8);
       lines.forEach(function (p, i) {
-        p.setAttribute("d", pathD(function (u) {
-          var x = u * 1440;
-          var env = Math.sin(Math.PI * u);
-          var y = 300 + (i - 2) * 26 * (1 - 0.7 * env) + 60 * env * Math.sin(TAU * (1.3 * u) - 0.35 * t + i * TAU / 5);
-          return [x, y];
-        }, 120));
+        var d = pathD(function (u) { return [u * 1440, Y(i, u, t)]; }, 140);
+        p.setAttribute("d", d); halos[i].setAttribute("d", d);
+        var u = frac(t * 0.045 + i * 0.013);           /* sparks travel together: in step */
+        sparks[i].setAttribute("cx", (u * 1440).toFixed(1)); sparks[i].setAttribute("cy", Y(i, u, t).toFixed(1));
+        sparks[i].setAttribute("opacity", (Math.sin(Math.PI * u) * 0.9).toFixed(3));
       });
     });
   })();
@@ -96,8 +123,8 @@
     /* frame */
     var cells = [];
     for (var b = 0; b < 64; b++) {
-      var col = b < 8 ? "#c4c4ca" : b < 16 ? C[0] : b < 24 ? C[1] : b < 40 ? C[2] : b < 44 ? C[3] : b < 48 ? C[4] : "#b3b3bb";
-      var ch = b < 8 ? -1 : b < 16 ? 0 : b < 24 ? 1 : b < 40 ? 2 : b < 44 ? 3 : b < 48 ? 4 : -1;
+      var col = b < 8 ? "#c4c4ca" : b < 16 ? C[0] : b < 24 ? C[1] : b < 40 ? C[2] : b < 44 ? C[4] : b < 48 ? C[3] : "#b3b3bb";
+      var ch = b < 8 ? -1 : b < 16 ? 0 : b < 24 ? 1 : b < 40 ? 2 : b < 44 ? 4 : b < 48 ? 3 : -1;
       cells.push({ ch: ch, r: el("rect", { x: 180 + b * 10, y: 800, width: 8, height: 30, rx: 2, style: "fill:" + col }, svg) });
     }
     el("text", { x: 500, y: 872, "text-anchor": "middle", "class": "svg-small" }, svg).textContent = "one 64-byte frame";
@@ -236,10 +263,13 @@
     var badgeTx = el("text", { x: 0, y: 6, "text-anchor": "middle", style: "font:600 18px var(--sans);fill:#fff" }, badge);
     var manual = false, value = parseFloat(input.value) / 100;
     input.addEventListener("input", function () { manual = true; value = parseFloat(input.value) / 100; paint(); });
+    var core = null;
+    svg.addEventListener("lstar:core", function (e) { core = e.detail; paint(); });
     function paint() {
-      var fill = 0.08 + 0.92 * value, on = Math.round(fill * N), over = fill > BUDGET + 1e-6;
+      var fill = 0.08 + 0.92 * value, on = Math.round(fill * N), over = fill > BUDGET + 1e-6, st = null;
+      if (core) { st = core.budgetBar(Math.round(value * 1000), N, Math.round(BUDGET * 1000)); over = st[N] === 1; }
       blocks.forEach(function (r, b) {
-        var lit = b < on, past = (b + 0.5) / N > BUDGET;
+        var lit = st ? st[b] > 0 : b < on, past = st ? st[b] === 2 || (!lit && (b + 0.5) / N > BUDGET) : (b + 0.5) / N > BUDGET;
         r.style.fill = !lit ? "#ededea" : past ? "var(--joule)" : "var(--flux)";
         r.setAttribute("opacity", lit ? (past ? 1 : 0.55 + 0.45 * b / N).toFixed(2) : 1);
       });
@@ -362,13 +392,13 @@
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     var ROWS = [
       ["header", "magic LIQB, version, kind", "#c4c4ca", "#5e5e63"], ["@root", "structure", C[0], INK[0]], ["@flux", "representation", C[1], INK[1]],
-      ["@epist μ", "evidence for", C[2], INK[2]], ["@epist λ", "evidence against", "#b18ae6", INK[2]], ["@tempo · @joule", "time and energy", null, "#5e5e63"],
+      ["@epist μ", "evidence for", C[2], INK[2]], ["@epist λ", "evidence against", "#b18ae6", INK[2]], ["@joule · @tempo", "energy, then time", null, "#5e5e63"],
       ["integrity", "16-byte prefix", "#9d9da6"], ["", "", "#9d9da6"]];
     var cells = [];
     for (var r = 0; r < 8; r++) {
       txt(svg, gx - 12, gy + r * P + P / 2 + 5, (r * 8 < 10 ? "0" : "") + r * 8, "svg-tiny", { "text-anchor": "end", style: "font-family:var(--mono);font-size:" + (fs - 3) + "px" });
       for (var k = 0; k < 8; k++) {
-        var col = (r === 0 && k < 4) ? "#6c6c72" : ROWS[r][2] || (k < 4 ? C[3] : C[4]);
+        var col = (r === 0 && k < 4) ? "#6c6c72" : ROWS[r][2] || (k < 4 ? C[4] : C[3]);   /* little-endian: bytes 40–43 carry the cost fields, 44–47 the time fields */
         var rc = el("rect", { x: gx + k * P, y: gy + r * P, width: P - 5, height: P - 5, rx: NARROW ? 7 : 9, style: "fill:" + col }, svg);
         cells.push(rc);
         if (r === 0 && k < 4) txt(svg, gx + k * P + (P - 5) / 2, gy + P / 2 + 3, "LIQB"[k], "svg-mono", { "text-anchor": "middle", style: "fill:#fff;font-weight:700;font-size:" + (fs + 2) + "px" });
@@ -481,13 +511,19 @@
   })();
 
   /* ---------- clock ---------- */
-  function drawAll(t) { scenes.forEach(function (s) { if (s.visible) s.draw(t); }); }
+  var io = null, clockT = STILL ? T_STILL : 0;
+  function drawAll(t) { clockT = t; scenes.forEach(function (s) { if (s.visible) s.draw(t); }); }
+  adder = function (node, draw) {
+    var s = { svg: node, draw: draw, visible: true }; scenes.push(s);
+    if (io) io.observe(node);
+    draw(clockT);
+  };
   if (STILL) {
     scenes.forEach(function (s) { s.draw(T_STILL); });
-    if (FROZEN !== null) window.lambdaStarDrawAt = function (t) { scenes.forEach(function (s) { s.draw(t); }); };
+    if (FROZEN !== null) window.lambdaStarDrawAt = function (t) { clockT = t; scenes.forEach(function (s) { s.draw(t); }); };
   } else {
     if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (es) {
+      io = new IntersectionObserver(function (es) {
         es.forEach(function (e) { scenes.forEach(function (s) { if (s.svg === e.target) s.visible = e.isIntersecting; }); });
       }, { rootMargin: "120px" });
       scenes.forEach(function (s) { io.observe(s.svg); });
@@ -496,6 +532,7 @@
     scenes.forEach(function (s) { s.draw(0); });
     (function loop(now) { if (!document.hidden) drawAll((now - t0) / 1000); requestAnimationFrame(loop); })(t0);
   }
+  pending.splice(0).forEach(function (a) { adder(a[0], a[1]); });
 
   /* ---------- gentle reveal ---------- */
   if (!STILL && "IntersectionObserver" in window) {
@@ -505,4 +542,4 @@
     }, { threshold: 0.12 });
     Array.prototype.forEach.call(items, function (n) { n.classList.add("reveal"); ro.observe(n); });
   }
-})();
+}

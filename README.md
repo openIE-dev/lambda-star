@@ -6,7 +6,7 @@ The design treats C and C++ as special cases: the goal is that anything those la
 
 This repository is the public home of Λ*. The first drop is this README and the [language site](docs/index.html). The specification, compiler, and proofs will be promoted here in later, tagged steps.
 
-**Site:** [openie-dev.github.io/lambda-star](https://openie-dev.github.io/lambda-star/) (sources in [`docs/`](docs/)). GitHub Pages is served from `/docs` on `main`, with no build step.
+**Site:** [lambdastar.org](https://lambdastar.org/), also at [openie-dev.github.io/lambda-star](https://openie-dev.github.io/lambda-star/). Sources are in [`site/`](site/) (Astro, with the frame reader in Rust compiled to WebAssembly); [`docs/`](docs/) is the built output that both are served from.
 
 ## Status
 

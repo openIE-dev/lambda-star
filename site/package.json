@@ -1,0 +1,18 @@
+{
+  "name": "lambdastar-web",
+  "type": "module",
+  "version": "0.2.0",
+  "private": true,
+  "license": "Apache-2.0 OR MIT",
+  "scripts": {
+    "wasm": "sh scripts/build-wasm.sh",
+    "dev": "astro dev",
+    "build": "astro build && node scripts/postbuild.mjs && node scripts/sizes.mjs",
+    "preview": "astro preview",
+    "test": "cd wasm && cargo test --release && cd .. && node scripts/parity.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "astro": "^5.16.15"
+  }
+}
