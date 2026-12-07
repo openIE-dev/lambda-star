@@ -3,221 +3,233 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="hero.css">
-<script>
-(function () {
-  var root = document.documentElement;
-  var key = "lstar-theme";
-  var stored = null;
-  try { stored = localStorage.getItem(key); } catch (e) {}
-  try {
-    var q = new URLSearchParams(location.search).get("theme");
-    if (q === "light" || q === "dark") stored = q;
-  } catch (e) {}
-  if (stored === "light" || stored === "dark") root.setAttribute("data-theme", stored);
-  document.addEventListener("DOMContentLoaded", function () {
-    var btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    function current() {
-      var t = root.getAttribute("data-theme");
-      if (!t) t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-      return t;
-    }
-    function label() {
-      var t = current();
-      btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
-      btn.setAttribute("aria-label", t === "dark" ? "Switch to light appearance" : "Switch to dark appearance");
-      btn.textContent = t === "dark" ? "Light" : "Dark";
-    }
-    label();
-    btn.addEventListener("click", function () {
-      var t = current() === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", t);
-      try { localStorage.setItem(key, t); } catch (e) {}
-      label();
-    });
-  });
-})();
-</script>
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
   <title>Λ* — for engineers</title>
-  <meta name="description" content="Lambda Star (Λ*) is a research programming language in which energy is a native, typed primitive with a meter grade, not an annotation or a profiler bolted on. Read a real 64-byte frame in your browser. Pre-release.">
+  <meta name="description" content="Inside Λ* (Lambda Star): the five channels, the 64-byte frame, energy as a checked type, a live frame reader, and a compiler anyone can rebuild. Research language, pre-release.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext x=%222%22 y=%2252%22 font-size=%2252%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%231b1b1d%22%3E%CE%9B%3C/text%3E%3Ctext x=%2236%22 y=%2240%22 font-size=%2236%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%23dc4f37%22%3E*%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="eng.css">
 </head>
-<body>
+<body class="sub-page">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap bar">
-      <a class="mark" href="index.html">Λ*</a>
-      <nav class="nav" aria-label="Primary">
-        <a href="#native">Native</a>
-        <a href="#reader">Read a frame</a>
-        <a href="#acts">Three acts</a>
+
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="index.html" aria-label="Λ* home"><span>Λ</span><i>*</i></a>
+      <nav aria-label="Primary">
+        <a href="index.html">Language</a>
+        <a href="engineers.html" aria-current="page">For engineers</a>
         <a href="status.html">Status</a>
-        <a href="https://github.com/openIE-dev/lambda-star">Repository</a>
-        <button type="button" class="theme-btn" id="theme-toggle" aria-pressed="false">Dark</button>
+        <a class="wide-only" href="https://github.com/openIE-dev/lambda-star">Repository</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
-    <header class="hero2 wrap-wide">
-      <p class="eyebrow">Λ* · Lambda Star · a research language, pre-release</p>
-      <h1 class="claim">Energy should not be <em>along for the ride</em>. In Λ*, it is a <em>native primitive</em>.</h1>
-      <p class="lede">In most languages energy is bolted on: an annotation, a profiler, an external meter, read after the program has already run. In Λ* it is a typed value with a meter grade, checked by the compiler like any other type. The aim is the one the work started from: to eliminate wasteful energy consumption in computing, which starts with being able to say what a program may spend.</p>
-      <p class="today">Λ* carries three things on every frame: <em>what it may cost</em>, <em>what caused it</em>, and <em>how sure it is</em>. Below, a decoder written for this page reads real frames byte for byte, with nothing to install. Each claim carries its status: what runs today, what is partial, and what is still to be built.</p>
-      <ul class="chips" aria-label="Status of the three acts">
-        <li class="chip real">Act 1 · budget · refusal is real today</li>
-        <li class="chip part">Act 2 · receipt · frame reader is real, per-value emission is next</li>
-        <li class="chip real">Act 3 · trust · reproduced across seven interpreters</li>
+
+    <section class="page-hero" aria-labelledby="pg-title">
+      <p class="eyebrow">For engineers</p>
+      <h1 id="pg-title">Inside Λ*.</h1>
+      <p class="sub">The channels, the frame, the checks, and what runs today.</p>
+      <nav class="toc" aria-label="On this page">
+        <a href="#model">Channels</a><a href="#frame">Frame</a><a href="#reader">Reader</a><a href="#energy">Energy</a><a href="#trust">Trust</a><a href="#syntax">Syntax</a><a href="#grow">Roadmap</a>
+      </nav>
+    </section>
+
+    <!-- Channel model -->
+    <section class="band" id="model" aria-labelledby="mo-title">
+      <div class="lead">
+        <h2 id="mo-title">Five channels, phase-locked.</h2>
+        <p>Any region of program text can carry clauses on all five channels at once. They elaborate into checked constructs, not comments.</p>
+      </div>
+      <figure class="stage">
+        <svg id="tiers" class="tiers-svg" viewBox="0 0 1000 470" role="img" aria-labelledby="tiers-t">
+          <title id="tiers-t">One program region with five lanes beside it: @root structure, @flux representation, @epist evidence, @tempo order and time, @joule energy. A sixth dotted thread, @sense, rides across the lanes rather than adding one.</title>
+        </svg>
+      </figure>
+      <ul class="chan-cards">
+        <li style="--c:var(--root);--ci:var(--root-ink)"><code>@root</code><p>Structure, layout and units: placement, alignment, ABI and dimension tags.</p></li>
+        <li style="--c:var(--flux);--ci:var(--flux-ink)"><code>@flux</code><p>Representation and precision: bit depth, exact or stochastic forms, and what gives when a ceiling binds.</p></li>
+        <li style="--c:var(--epist);--ci:var(--epist-ink)"><code>@epist</code><p>Four-valued evidence. <code>commit</code> proceeds only when evidence is affirmed; it does not guess.</p></li>
+        <li style="--c:var(--tempo);--ci:var(--tempo-ink)"><code>@tempo</code><p>Causal order, deadlines and coupling: what must follow what, and what late means.</p></li>
+        <li style="--c:var(--joule);--ci:var(--joule-ink)"><code>@joule</code><p>Energy ceilings and meter class, as a type-level bound: estimated, reported or measured.</p></li>
       </ul>
-    </header>
-
-    <section id="native">
-      <div class="wrap-wide">
-        <h2>Native, not along for the ride</h2>
-        <table class="statuslist">
-          <thead><tr><th></th><th>Along for the ride</th><th>Native in Λ*</th></tr></thead>
-          <tbody>
-            <tr><td>Where energy lives</td><td>A comment, an attribute, a profiler report, an external meter</td><td>A quantity in the program, with a dimension, checked like a length or a time</td></tr>
-            <tr><td>How sure the number is</td><td>One number; a model and a reading look the same</td><td>A grade: <code>est_j</code> modelled, <code>reported_j</code> counter, <code>measured_j</code> shunt. Grades are never merged</td></tr>
-            <tr><td>What the compiler can refuse</td><td>An estimate over a limit, at best</td><td>Wrong dimension, a ceiling the meter cannot resolve, a floor posing as a ceiling, a nested ceiling larger than the one around it</td></tr>
-            <tr><td>What travels with the value</td><td>Nothing; the cost is a side channel</td><td>A 64-byte frame: ceiling and grade, cause, evidence</td></tr>
-          </tbody>
-        </table>
-        <p class="note">Four of these refusals run today and are captured below. The frame is defined and readable today; a running program writing one beside each result is the next step.</p>
-      </div>
+      <p class="aside"><code>@sense</code>, the physical signal chain (transduce, sample, reduce, actuate), is folded into these five fields. It does not add a sixth.</p>
     </section>
 
-    <section id="reader">
-      <div class="wrap-wide">
-        <h2>Read a real frame</h2>
-        <p>These are real LIQB1 frames: five generated by the UCB v2.3.0 reference implementation, and two Λ* programs serialized by the Λ* codec. The decoder below is about 200 lines of plain JavaScript, with its own BLAKE3, and it verifies what it can verify. Pick a frame.</p>
-        <div class="reader">
-          <div class="reader-head"><span class="label">LIQB1 frame reader</span><span class="live">Runs in this page · no network</span></div>
-          <ul class="tabs" id="tabs" role="tablist" aria-label="Frames"></ul>
-          <div id="panel"></div>
+    <!-- Frame -->
+    <section class="band soft" id="frame" aria-labelledby="fr-title">
+      <div class="lead">
+        <h2 id="fr-title">The 64-byte frame.</h2>
+        <p>LIQB1 is the canonical wire format: one cache line, magic <code>LIQB</code>. A whole program is a stream of frames.</p>
+      </div>
+      <figure class="stage">
+        <svg id="bytemap" class="bytemap" viewBox="0 0 1000 520" role="img" aria-labelledby="bm-t">
+          <title id="bm-t">The 64 bytes as eight rows of eight. Row 0 header; row 1 @root; row 2 @flux; rows 3 and 4 @epist, evidence for (mu) and against (lambda); row 5 @tempo and @joule; rows 6 and 7 a 16-byte integrity prefix.</title>
+        </svg>
+        <figcaption>Byte offsets are half-open. The TERM profile is for identity and interchange; nothing executes from it, and execution goes through a native code generator.</figcaption>
+      </figure>
+    </section>
+
+    <!-- Reader -->
+    <section class="band" id="reader" aria-labelledby="rd-title">
+      <div class="lead">
+        <h2 id="rd-title">Read a real frame.</h2>
+        <p>Five frames from the UCB v2.3.0 reference implementation, and two Λ* programs from the Λ* codec. Decoded here, in about 200 lines of plain JavaScript with its own BLAKE3.</p>
+      </div>
+      <div class="reader">
+        <div class="reader-head"><span class="label">Frame reader</span><span class="live">Runs in this page · no network</span></div>
+        <ul class="tabs" id="tabs" role="tablist" aria-label="Frames"></ul>
+        <div id="panel"></div>
+      </div>
+      <p class="aside">The numbers on these frames are conformance inputs: a ceiling is a declared limit and a grade is the kind of meter required. None is a measured result.</p>
+    </section>
+
+    <!-- Energy -->
+    <section class="band soft" id="energy" aria-labelledby="en-title">
+      <div class="lead">
+        <h2 id="en-title">Energy is a type.</h2>
+        <p>Not a comment or a profiler report: a quantity with a dimension and a grade, checked like a length or a time.</p>
+      </div>
+
+      <div class="compare">
+        <div class="col dim">
+          <h3>Along for the ride</h3>
+          <ul>
+            <li>A comment, an attribute, a profiler report</li>
+            <li>One number; a model and a reading look alike</li>
+            <li>At best, an estimate over a limit</li>
+            <li>The cost travels in a side channel</li>
+          </ul>
         </div>
-        <p class="note" style="margin-top:0.8rem">The numbers on these frames are test inputs for conformance, so a ceiling is a declared limit and a grade is the kind of meter required. None of them is a measured result.</p>
+        <div class="col">
+          <h3>Native in Λ*</h3>
+          <ul>
+            <li>A quantity in the program, with a dimension</li>
+            <li>A grade: <code>est_j</code>, <code>reported_j</code>, <code>measured_j</code>, never merged</li>
+            <li>Refuses wrong dimensions, unresolvable ceilings, floors posing as ceilings, nested overruns</li>
+            <li>A 64-byte frame the value can carry: ceiling, grade, cause, evidence</li>
+          </ul>
+        </div>
       </div>
-    </section>
 
-    <section id="acts">
-      <div class="wrap-wide">
-        <h2>Three acts</h2>
-        <p>Three demonstrations of what changes when energy is native. Each act says plainly how much of it exists.</p>
+      <figure class="stage narrow">
+        <svg id="grades" class="grades" viewBox="0 0 1000 220" role="img" aria-labelledby="gr-t">
+          <title id="gr-t">Three meter grades in a row: est_j modelled, reported_j counter, measured_j shunt. Arrows between them are crossed out: a weaker grade never stands in for a stronger one.</title>
+        </svg>
+        <figcaption>Grades never promote. No <code>measured_j</code> result exists yet, and none is shown.</figcaption>
+      </figure>
 
-        <p class="act-label">Act 1 · The budget</p>
-        <h3 style="margin-top:0.3rem">A function that promises its energy, and a compiler that holds it to the promise.</h3>
-        <p>Because energy is a typed quantity, the checker can refuse a build when its own arithmetic shows a declared ceiling cannot be met. Drag the number of bits on the air and watch the same rule the compiler applies.</p>
-        <div class="two">
-          <div class="panel">
-            <h4>Change one number · <span class="chip real" style="padding:0.05rem 0.4rem">checker rule is real</span></h4>
-            <label for="bits" class="kv"><b>air_bits</b><span id="a1bits" class="mono"></span> bits per period</label>
-            <input id="bits" class="slider" type="range" min="480" max="9600" step="480" value="7680">
-            <pre><code id="a1code"></code></pre>
-            <div class="meter" id="a1bar" aria-hidden="true"><i></i><u style="left:26.04%"></u></div>
-            <p id="a1verdict" class="verdictline"></p>
-            <p class="cap">The widget re-implements the rule for display. The captured output on the right is the compiler itself. The 20 nJ per bit and 50 µJ are illustrative figures from the spec example, graded <code>est_j</code> (modelled).</p>
-          </div>
-          <div class="panel">
-            <h4>Captured from the Λ* compiler</h4>
-<pre><code><span class="cm">// 7,680 bits x 20 nJ = 153.6 uJ under a 50 uJ ceiling</span>
+      <div class="cards2">
+        <div class="card-x">
+          <p class="kicker"><span class="pill ok">Checker rule is real</span></p>
+          <h3>Change one number.</h3>
+          <label for="bits" class="kv-line"><span><code>air_bits</code></span><b><span id="a1bits" class="mono"></span> bits per period</b></label>
+          <input id="bits" class="slider" type="range" min="480" max="9600" step="480" value="7680">
+          <pre class="code"><code id="a1code"></code></pre>
+          <div class="meter" id="a1bar" aria-hidden="true"><i></i><u style="left:26.04%"></u></div>
+          <p id="a1verdict" class="verdictline" aria-live="polite"></p>
+          <p class="cap">The widget re-implements the rule for display. 20 nJ per bit and 50 µJ are illustrative figures from the spec example, graded <code>est_j</code>.</p>
+        </div>
+        <div class="card-x">
+          <p class="kicker"><span class="pill">Captured from the compiler</span></p>
+          <h3>Same rule, real output.</h3>
+<pre class="code term"><code><span class="cm">// 7,680 bits x 20 nJ = 153.6 uJ under a 50 uJ ceiling</span>
 <span class="bad">error: line 3: radio energy air_bits x j_per_bit
   = 0.000154 J exceeds the @joule ceiling 5e-05 J</span>
 
 <span class="cm">// 1,920 bits x 20 nJ = 38.4 uJ</span>
 <span class="good">checks pass</span> <span class="cm">(the fragment has no entry point,
  so the build stops only at the link step)</span></code></pre>
-<p class="cap">Real compiler output on the spec's negative example <code>n33</code>, captured 6 December 2026 with the compiler of record (run 48, compiler build <code>96c44420…</code>).</p>
-          </div>
+          <p class="cap">Spec negative example <code>n33</code>, captured 6 December 2026 with the compiler of record (run 48, build <code>96c44420…</code>).</p>
         </div>
-        <div class="panel">
-          <h4>Four more things a native energy type refuses · captured from the Λ* compiler</h4>
-          <table class="statuslist" style="margin:0">
-            <tbody>
-              <tr><td><code>@joule(&lt;= 5ms)</code></td><td><span class="bad">@joule bound must be an energy quantity (J, Lu, ...)</span><br><span class="cap">a time is not an energy</span></td></tr>
-              <tr><td><code>@joule(&lt;= 1uJ, meter = reported_j, resolution = 10uJ)</code></td><td><span class="bad">ceiling is below the meter resolution; a runtime guard cannot enforce it</span><br><span class="cap">a promise no meter of that grade could check</span></td></tr>
-              <tr><td><code>@joule(&lt;= 1uJ, meter = floor_j)</code></td><td><span class="bad">floor_j is a lower bound; it cannot discharge a ceiling (use &gt;=)</span><br><span class="cap">a physical floor refutes a ceiling but never proves one</span></td></tr>
-              <tr><td><code>@joule(&lt;= 2uJ)</code> inside <code>@joule(&lt;= 1uJ)</code>, same grade</td><td><span class="bad">nested @joule ceiling exceeds enclosing ceiling of the same meter class</span><br><span class="cap">ceilings compose</span></td></tr>
-            </tbody>
-          </table>
-          <p class="cap" style="margin-bottom:0">Spec negative examples <code>n03</code>, <code>n14</code>, <code>n15</code>, <code>n04</code>, same compiler build. An attribute or a profiler has no dimension and no grade to check these against.</p>
-        </div>
-        <div class="panel preview">
-          <h4>Design preview · not built yet · the next step for this act</h4>
-          <p style="margin:0 0 0.4rem">Today the compiler checks the energy arithmetic you declare. The next step is for it to compute the cost of a loop from a stated cost model, so that changing the loop is what trips the ceiling:</p>
-<pre><code><span class="kw">fn</span> <span class="fn">dot</span>(a: &amp;[fix[16,16]; 256], b: &amp;[fix[16,16]; 256]) -&gt; fix[32,32]
+      </div>
+
+      <h3 class="sub-h">Four more refusals.</h3>
+      <ul class="refusals">
+        <li><pre class="code"><code>@joule(&lt;= 5ms)</code></pre><p class="bad">@joule bound must be an energy quantity (J, Lu, ...)</p><p class="cap">A time is not an energy.</p></li>
+        <li><pre class="code"><code>@joule(&lt;= 1uJ, meter = reported_j,
+       resolution = 10uJ)</code></pre><p class="bad">ceiling is below the meter resolution; a runtime guard cannot enforce it</p><p class="cap">A promise no meter of that grade could check.</p></li>
+        <li><pre class="code"><code>@joule(&lt;= 1uJ, meter = floor_j)</code></pre><p class="bad">floor_j is a lower bound; it cannot discharge a ceiling (use &gt;=)</p><p class="cap">A floor refutes a ceiling but never proves one.</p></li>
+        <li><pre class="code"><code>@joule(&lt;= 2uJ)  // inside @joule(&lt;= 1uJ)</code></pre><p class="bad">nested @joule ceiling exceeds enclosing ceiling of the same meter class</p><p class="cap">Ceilings compose.</p></li>
+      </ul>
+      <p class="aside">Spec negative examples <code>n03</code>, <code>n14</code>, <code>n15</code>, <code>n04</code>, same compiler build.</p>
+
+      <div class="card-x preview">
+        <p class="kicker"><span class="pill dashed">Design preview · not built yet</span></p>
+        <h3>Next: the compiler prices the loop.</h3>
+        <p>Today the compiler checks the energy arithmetic you declare. Next, it computes a loop's cost from a stated cost model, so changing the loop is what trips the ceiling.</p>
+<pre class="code"><code><span class="kw">fn</span> <span class="fn">dot</span>(a: &amp;[fix[16,16]; 256], b: &amp;[fix[16,16]; 256]) -&gt; fix[32,32]
     <span class="at">@joule</span>(&lt;= 40uJ, meter = est_j)
 { <span class="kw">for</span> i <span class="kw">in</span> 0..<b>256</b> { acc += a[i] * b[i]; } acc }
 
 <span class="cm">// change 256 to 512:</span>
 <span class="bad">error: est_j 2 x 24.6 uJ exceeds the ceiling 40 uJ   (illustrative; cost model m0)</span></code></pre>
-          <p class="cap" style="margin:0">Mock-up of the planned message. The figures above are placeholders, not output of any compiler, and not measurements.</p>
-        </div>
+        <p class="cap">Mock-up of the planned message. Placeholder figures: not compiler output, not measurements.</p>
+      </div>
 
-        <p class="act-label">Act 2 · The receipt</p>
-        <h3 style="margin-top:0.3rem">Every result can carry the frame that says what it may cost, what caused it, and how sure it is.</h3>
-        <p>The reader above is the receipt reader. A frame holds a cost ceiling and the grade of meter that must discharge it, the causal key of what produced it, and four-valued evidence. The grades never promote: a model estimate never stands in for a counter reading, and a counter never stands in for a shunt. A program can be one verified stream of frames, where flipping a single bit anywhere is caught and located. Try it on the program frames.</p>
-        <div class="two">
-          <div class="panel">
-            <h4>Three grades, never merged</h4>
-            <p class="kv"><span class="grade-tag g-est">est_j · modelled</span> a compile-time or model figure</p>
-            <p class="kv"><span class="grade-tag g-rep">reported_j · counter-reported</span> a platform counter's reading</p>
-            <p class="kv"><span class="grade-tag g-mea">measured_j · shunt-measured</span> a reading from a named physical sensor</p>
-            <p class="cap">Energy figures on this site carry one of these grades. No <code>measured_j</code> result exists yet, and none is shown.</p>
-          </div>
-          <div class="panel preview">
-            <h4>Next · not built yet</h4>
-            <p style="margin:0 0 0.4rem">Per-value emission: a running program writes a frame beside each result, with the counter's reading, so the receipt shows the declared ceiling and the grade-labelled reading side by side. If the reading contradicts the estimate, the frame says so, and the grade stays as read.</p>
-            <p class="cap" style="margin:0">Today the frame format and the reader exist. The emitter does not.</p>
-          </div>
-        </div>
+      <div class="card-x preview">
+        <p class="kicker"><span class="pill dashed">Next · not built yet</span></p>
+        <h3>A receipt beside each result.</h3>
+        <p>Per-value emission: a running program writes a frame beside each result, with the counter's reading next to the declared ceiling. If the reading contradicts the estimate, the frame says so. Today the format and the reader exist; the emitter does not.</p>
+      </div>
+    </section>
 
-        <p class="act-label">Act 3 · The trust</p>
-        <h3 style="margin-top:0.3rem">The compiler that built it can be rebuilt, and checked, by someone else.</h3>
-        <p>The self-hosted compiler rebuilds itself to a fixed point. Its bootstrap seed produces byte-identical compiler and image outputs under seven independent interpreters: CPython 3.10 to 3.15, and PyPy.</p>
-        <div class="two">
-          <div class="panel">
-            <h4>Record · 6 December 2026, run 48</h4>
-            <table class="statuslist" style="margin:0">
-              <tr><td>Tests</td><td><span class="grade grade-pass">202 of 202 pass</span></td></tr>
-              <tr><td>Interpreters</td><td>7 identical, including every image</td></tr>
-              <tr><td>c1b = c1c</td><td class="hash">96c444202c1ff76f4fca4b87b843194dfb4bb336e5ce4236ff23ccf64dca8f1b</td></tr>
-              <tr><td>Seed</td><td class="hash">d6dce32efd0ec2804a66d571618144d7ab34845ab12cfd474d625eb6fe2f36c5</td></tr>
-            </table>
-          </div>
-          <div class="panel">
-            <h4>Captured from a native decoder built by Λ*</h4>
-<pre><code>$ term_sense decode g1_sense_min.v2.bin
+    <!-- Trust -->
+    <section class="band" id="trust" aria-labelledby="tr-title">
+      <div class="lead">
+        <h2 id="tr-title">A compiler anyone can rebuild.</h2>
+        <p>The self-hosted compiler rebuilds itself to a fixed point, and the result is reproduced across seven interpreters.</p>
+      </div>
+      <figure class="stage narrow">
+        <svg id="seven" class="seven" viewBox="0 0 1000 380" role="img" aria-labelledby="sv-t">
+          <title id="sv-t">Seven interpreters, CPython 3.10 to 3.15 and PyPy, each run the same bootstrap seed and all arrive at one identical compiler hash, 96c44420.</title>
+        </svg>
+      </figure>
+      <div class="cards2">
+        <div class="card-x">
+          <p class="kicker"><span class="pill ok">Record · 6 December 2026, run 48</span></p>
+          <dl class="facts">
+            <div><dt>Tests</dt><dd>202 of 202 pass</dd></div>
+            <div><dt>Interpreters</dt><dd>7 identical, including every image</dd></div>
+            <div><dt>c1b = c1c</dt><dd class="hash">96c444202c1ff76f4fca4b87b843194dfb4bb336e5ce4236ff23ccf64dca8f1b</dd></div>
+            <div><dt>Seed</dt><dd class="hash">d6dce32efd0ec2804a66d571618144d7ab34845ab12cfd474d625eb6fe2f36c5</dd></div>
+          </dl>
+        </div>
+        <div class="card-x">
+          <p class="kicker"><span class="pill">Native decoder built by Λ*</span></p>
+<pre class="code term"><code>$ term_sense decode g1_sense_min.v2.bin
 <span class="good">OK frames=15 nodes=10 ver=2
    root=ecc8d972301abfd7eef4747e83118646</span>
 $ term_sense decode flipped.bin
 <span class="bad">ERR 6 at=0</span></code></pre>
-            <p class="cap">The same stream the reader shows, decoded by a static executable compiled by the Λ* compiler (build <code>96c44420…</code>). The reader's program identity matches it.</p>
-          </div>
+          <p class="cap">The stream the reader shows, decoded by a static executable from the Λ* compiler (build <code>96c44420…</code>). The program identity matches.</p>
         </div>
-        <p class="note">Honest limits. This varies the interpreter that runs the seed, not the compiler source, which is in the spirit of diverse double-compiling (Wheeler, ACSAC 2005) but is not the same check. The seed still runs on CPython, which is written in C, so the rule of no C or C++ in the path is a goal that the path does not yet meet.</p>
       </div>
+      <p class="aside">Honest limits: this varies the interpreter that runs the seed, not the compiler source. It is in the spirit of diverse double-compiling (Wheeler, ACSAC 2005), not the same check. The seed still runs on CPython, written in C, so the no-C/C++ rule is not yet met.</p>
     </section>
 
-
-    <section id="syntax">
-      <div class="wrap-wide">
-      <h2>A taste of the language</h2>
-      <p>Authority is not ambient. Even a greeting takes an explicit capability:</p>
-      <figure class="ex">
-        <figcaption>From <code>01_hello.lstar</code></figcaption>
-        <pre><code><span class="kw">fn</span> <span class="fn">main</span>(io: Console) -&gt; () ! {Io} {
+    <!-- Syntax -->
+    <section class="band soft" id="syntax" aria-labelledby="sy-title">
+      <div class="lead">
+        <h2 id="sy-title">A taste of the language.</h2>
+        <p>Authority is never ambient, and the physics is in the program text.</p>
+      </div>
+      <div class="code-stack">
+        <figure class="card-x">
+          <figcaption class="file">01_hello.lstar</figcaption>
+          <p>Even a greeting takes an explicit capability.</p>
+<pre class="code"><code><span class="kw">fn</span> <span class="fn">main</span>(io: Console) -&gt; () ! {Io} {
     io.print(<span class="st">"hello, Λ*\n"</span>);
 }</code></pre>
-      </figure>
-      <p>Energy is a checked ceiling, graded by how the joules are known. Meter classes do not promote into one another. The numbers in examples are illustrative ceilings, not measured results:</p>
-      <figure class="ex">
-        <figcaption>From <code>04_energy_budget.lstar</code></figcaption>
-        <pre><code><span class="kw">fn</span> <span class="fn">dot</span>(a: &amp;[fix[16, 16]; 256], b: &amp;[fix[16, 16]; 256])
+        </figure>
+        <figure class="card-x">
+          <figcaption class="file">04_energy_budget.lstar · adapted</figcaption>
+          <p>A checked ceiling, graded by how the joules are known. Figures are illustrative ceilings, not results.</p>
+<pre class="code"><code><span class="kw">fn</span> <span class="fn">dot</span>(a: &amp;[fix[16, 16]; 256], b: &amp;[fix[16, 16]; 256])
     -&gt; fix[32, 32] ! {Exhausted}
-    <span class="at">@joule</span>(&lt;= 850uJ, meter = measured_j, shunt = <span class="st">"ti-ina238"</span>)
+    <span class="at">@joule</span>(&lt;= 850uJ, meter = measured_j, shunt = <span class="st">"shunt0"</span>)
     <span class="at">@flux</span>(repr = fixed, bits = 64)
 {
     <span class="kw">let mut</span> acc: fix[32, 32] = 0;
@@ -226,103 +238,62 @@ $ term_sense decode flipped.bin
     }
     acc
 }</code></pre>
-      </figure>
-      <p>The physical chain is also in the language. Sampling is an explicit, typed step — rate, band, bit depth, and an energy charge — rather than a hidden driver default:</p>
-      <figure class="ex">
-        <figcaption>From <code>15_transducer_sample_reduce.lstar</code></figcaption>
-        <pre><code><span class="kw">fn</span> <span class="fn">digitize</span>(s: Signal[V]) -&gt; Samples[i32, 2000]
+        </figure>
+        <figure class="card-x">
+          <figcaption class="file">15_transducer_sample_reduce.lstar</figcaption>
+          <p>Sampling is an explicit, typed step: rate, band, bit depth and an energy charge.</p>
+<pre class="code"><code><span class="kw">fn</span> <span class="fn">digitize</span>(s: Signal[V]) -&gt; Samples[i32, 2000]
     <span class="at">@sense</span>(stage = sample, rate = 2kHz, band = 500Hz, bits = 24, enob = 18)
     <span class="at">@tempo</span>(period = 500us)
     <span class="at">@joule</span>(&lt;= 2uJ, meter = est_j)
 {
     sample(s, 2kHz, 24)
 }</code></pre>
-      </figure>
-      </div>
-    </section>
-    <section id="tiers">
-      <div class="wrap-wide">
-      <h2>Six phase-locked tiers</h2>
-      <p>A region of program text can carry clauses on every tier at once. The clauses are executable: they elaborate into constructs the compiler checks, rather than sitting beside the code as annotation.</p>
-      <ul class="tiers">
-        <li>
-          <span class="t">@root</span>
-          <p>Structure, layout, and units: the ordinary program text, plus placement, alignment, ABI, and dimension tags.</p>
-        </li>
-        <li>
-          <span class="t">@flux</span>
-          <p>Representation and precision: bit depth, exact or stochastic forms, and a viscosity policy when an energy ceiling binds.</p>
-        </li>
-        <li>
-          <span class="t">@epist</span>
-          <p>Four-valued evidence and proof status. <code>commit</code> proceeds only when evidence is affirmed; it does not guess.</p>
-        </li>
-        <li>
-          <span class="t">@tempo</span>
-          <p>Causal order, deadlines, and coupling: what must happen after what, and what it means to be late.</p>
-        </li>
-        <li>
-          <span class="t">@joule</span>
-          <p>Energy ceilings and meter class. A bound is a type-level constraint, graded as estimated, reported, or measured.</p>
-        </li>
-        <li>
-          <span class="t">@sense</span>
-          <p>The physical signal chain: transduction, recording, sampling, reduction, and actuation, with the physics the checker can enforce.</p>
-        </li>
-      </ul>
-      </div>
-    </section>
-    <section id="liqb1">
-      <div class="wrap-wide">
-        <h2>The 64-byte frame</h2>
-        <p>LIQB1 is the canonical wire format: a 64-byte, cache-line-sized frame with the magic <code>LIQB</code>. A whole program is a stream of frames (the TERM profile). TERM is an identity and interchange format. Nothing executes from it; execution goes through a native code generator.</p>
-      </div>
-      <div class="wrap-wide">
-      <figure class="frame">
-        <div class="frame-bar" role="img" aria-label="A 64-byte LIQB1 frame in eight-byte words: header at 0 to 8, at-root at 8 to 16, at-flux at 16 to 24, at-epist mu at 24 to 32, at-epist lambda at 32 to 40, at-tempo and at-joule together at 40 to 48, and a 16-byte integrity prefix at 48 to 64.">
-          <div class="seg s-hdr"><b>header</b><span>0–8</span></div>
-          <div class="seg s-root"><b>@root</b><span>8–16</span></div>
-          <div class="seg s-flux"><b>@flux</b><span>16–24</span></div>
-          <div class="seg s-mu"><b>@epist μ</b><span>24–32</span></div>
-          <div class="seg s-lam"><b>@epist λ</b><span>32–40</span></div>
-          <div class="seg s-tj"><b>@tempo + @joule</b><span>40–48</span></div>
-          <div class="seg s-int"><b>integrity</b><span>48–64</span></div>
-        </div>
-        <figcaption>Offsets are in bytes, as half-open ranges. <code>@sense</code> is packed into the existing fields; it does not add a sixth eight-byte word. A 16-byte integrity prefix occupies the last quarter of the frame.</figcaption>
-      </figure>
+        </figure>
       </div>
     </section>
 
-    <section id="prior">
-      <div class="wrap">
-        <h2>What we build on</h2>
-        <p>Good ideas are rarely unique. Energy in the type system has real prior art, and Λ* starts from it:</p>
-        <ul class="refs">
-          <li><strong>Energy Types</strong>, Cohen, Zhu, Senem and Liu, OOPSLA 2012: phases and modes as types for energy-aware programs.</li>
-          <li><strong>ENT</strong>, Canino and Liu, PLDI 2017: mode-based energy management with mixed static and dynamic checking.</li>
-          <li><strong>EnerJ</strong>, Sampson et al., PLDI 2011: approximate and precise data kept apart by types.</li>
-          <li><strong>Static energy analysis</strong>, Liqat et al., LOPSTR 2013: energy bounds from an instruction-level model, checked against hardware.</li>
-          <li><strong>Diverse double-compiling</strong>, Wheeler, ACSAC 2005: detecting a subverted compiler by recompiling with a second one.</li>
-        </ul>
-        <p>What is left open is the combination: meter grades that never promote, a cause-and-evidence frame on every value, and a compiler anyone can rebuild and compare.</p>
+    <!-- Prior art + roadmap -->
+    <section class="band" id="prior" aria-labelledby="pr-title">
+      <div class="lead">
+        <h2 id="pr-title">What we build on.</h2>
+        <p>Energy in the type system has real prior art, and Λ* starts from it.</p>
       </div>
+      <ul class="refs-x">
+        <li><b>Energy Types</b><span>Cohen, Zhu, Senem and Liu · OOPSLA 2012</span><p>Phases and modes as types for energy-aware programs.</p></li>
+        <li><b>ENT</b><span>Canino and Liu · PLDI 2017</span><p>Mode-based energy management, mixed static and dynamic checking.</p></li>
+        <li><b>EnerJ</b><span>Sampson et al. · PLDI 2011</span><p>Approximate and precise data kept apart by types.</p></li>
+        <li><b>Static energy analysis</b><span>Liqat et al. · LOPSTR 2013</span><p>Energy bounds from an instruction-level model, checked against hardware.</p></li>
+        <li><b>Diverse double-compiling</b><span>Wheeler · ACSAC 2005</span><p>Detecting a subverted compiler by recompiling with a second one.</p></li>
+      </ul>
+      <p class="aside">What is left open is the combination: meter grades that never promote, a cause-and-evidence frame each value can carry, and a compiler anyone can rebuild and compare.</p>
     </section>
-    <section id="roadmap">
-      <div class="wrap-wide">
-      <h2>How this site will grow</h2>
-      <p>The public drops so far are the README, this site, and its frame reader. The language is developed in a private core, and work is copied here only in gated, tagged steps — when the checks pass and the claim is fit to stand in public. The public tree is meant to show the language getting better, with evidence behind each step.</p>
-      <ol class="steps">
-        <li><strong>Now.</strong> This site, the README, and the in-page frame reader. Research language, pre-release.</li>
-        <li><strong>Next.</strong> The language specification, grammar, and examples, promoted from the core.</li>
-        <li><strong>Then.</strong> The LIQB1 format, conformance tests, and the self-reproducing compiler record, with their hashes and logs.</li>
-        <li><strong>Alongside.</strong> A public decision log, and energy results that carry their evidence grade. Measured-joule figures are pending.</li>
+
+    <section class="band soft" id="grow" aria-labelledby="gr2-title">
+      <div class="lead">
+        <h2 id="gr2-title">How this site will grow.</h2>
+        <p>Work is promoted from the private core in gated, tagged steps, when the checks pass and the claim can stand in public.</p>
+      </div>
+      <ol class="timeline">
+        <li class="now"><b>Now</b><p>This site, the README, and the in-page frame reader. Research language, pre-release.</p></li>
+        <li><b>Next</b><p>The language specification, grammar and examples.</p></li>
+        <li><b>Then</b><p>The LIQB1 format, conformance tests, and the self-reproducing compiler record, with hashes and logs.</p></li>
+        <li><b>Alongside</b><p>A public decision log, and energy results that carry their grade. Measured-joule figures are pending.</p></li>
       </ol>
+    </section>
+
+    <section class="close" aria-labelledby="cl-title">
+      <h2 id="cl-title">See the record.</h2>
+      <div class="ctas">
+        <a class="btn primary" href="status.html">Status</a>
+        <a class="btn" href="https://github.com/openIE-dev/lambda-star">The repository</a>
+        <a class="btn" href="index.html">Back to the language</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap">
+    <div class="foot-in">
       <nav aria-label="Footer">
         <a href="index.html">Language</a>
         <a href="engineers.html">For engineers</a>
@@ -338,5 +309,6 @@ $ term_sense decode flipped.bin
   <script src="frames.js"></script>
   <script src="lstar-liqb1.js"></script>
   <script src="hero.js"></script>
+  <script src="site.js"></script>
 </body>
 </html>

@@ -243,7 +243,7 @@
         r.style.fill = !lit ? "#ededea" : past ? "var(--joule)" : "var(--flux)";
         r.setAttribute("opacity", lit ? (past ? 1 : 0.55 + 0.45 * b / N).toFixed(2) : 1);
       });
-      badgeBg.style.fill = over ? "var(--joule)" : "var(--flux)";
+      badgeBg.style.fill = over ? "var(--joule-ink)" : "var(--flux-ink)";
       badgeTx.textContent = over ? "Refused before it runs" : "Fits the budget";
       var msg = over ? "Over budget. The compiler refuses this build before it runs." : "Within budget. The build goes ahead.";
       if (verdict.textContent !== msg) verdict.textContent = msg;
@@ -302,6 +302,184 @@
     });
   })();
 
+  /* ================= inner pages ================= */
+  var NARROW = window.matchMedia && window.matchMedia("(max-width: 720px)").matches;
+  function txt(parent, x, y, s, cls, extra) {
+    var a = { x: x, y: y, "class": cls || "svg-label" };
+    for (var k in extra || {}) a[k] = extra[k];
+    var e = el("text", a, parent); e.textContent = s; return e;
+  }
+  var INK = ["var(--root-ink)", "var(--flux-ink)", "var(--epist-ink)", "var(--tempo-ink)", "var(--joule-ink)"];
+  var TECH = ["@root", "@flux", "@epist", "@tempo", "@joule"];
+  var PLAIN = ["structure", "representation", "evidence", "order and time", "energy"];
+
+  /* channel model: one region, five lanes in lockstep, @sense riding across */
+  (function () {
+    var svg = document.getElementById("tiers"); if (!svg) return;
+    var W = NARROW ? 560 : 1000, H = 470, fs = NARROW ? 21 : 17;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var rx0 = NARROW ? 10 : 40, rx1 = NARROW ? 170 : 330, lx0 = NARROW ? 220 : 420, lx1 = W - (NARROW ? 10 : 30);
+    var ys = [70, 150, 230, 310, 390];
+    el("rect", { x: rx0, y: 40, width: rx1 - rx0, height: 380, rx: 22, fill: "#ffffff", stroke: "#e2e2dd", "stroke-width": 1.5 }, svg);
+    txt(svg, rx0 + 22, 76, "region", "svg-tiny", { style: "font-size:" + (fs - 3) + "px" });
+    var bars = [];
+    for (var b = 0; b < 9; b++) {
+      var w = (rx1 - rx0 - 44) * [0.8, 0.55, 0.7, 0.4, 0.75, 0.6, 0.5, 0.68, 0.3][b];
+      bars.push(el("rect", { x: rx0 + 22 + (b % 3 === 1 ? 18 : 0), y: 100 + b * 34, width: w, height: 12, rx: 6, fill: "#e6e6e2" }, svg));
+    }
+    var dots = [];
+    C.forEach(function (c, i) {
+      var y = ys[i];
+      el("path", { d: "M" + rx1 + " " + (230) + " C " + (rx1 + 50) + " 230, " + (lx0 - 60) + " " + y + ", " + lx0 + " " + y, fill: "none", "stroke-width": 2, opacity: 0.35, style: "stroke:" + c }, svg);
+      el("line", { x1: lx0, y1: y, x2: lx1, y2: y, "stroke-width": 3, "stroke-linecap": "round", opacity: 0.9, style: "stroke:" + c }, svg);
+      txt(svg, lx0, y - 16, TECH[i], "svg-mono", { style: "fill:" + INK[i] + ";font-weight:600;font-size:" + (fs) + "px" });
+      txt(svg, lx0 + (NARROW ? 88 : 80), y - 16, PLAIN[i], "svg-tiny", { style: "font-size:" + (fs - 2) + "px" });
+      for (var k = 0; k < 3; k++) dots.push({ i: i, k: k, e: el("circle", { r: 5.5, style: "fill:" + c }, svg) });
+    });
+    var sense = el("path", { fill: "none", stroke: "#1b1b1d", "stroke-width": 1.6, "stroke-dasharray": "2 7", "stroke-linecap": "round", opacity: 0.55 }, svg);
+    var sx0 = lx0 + (lx1 - lx0) * 0.55;
+    txt(svg, NARROW ? sx0 - 40 : sx0 + 20, 448, "@sense rides across, in the same fields", "svg-tiny", { style: "font-size:" + (fs - 3) + "px", "text-anchor": NARROW ? "middle" : "start" });
+    scene(svg, function (t) {
+      dots.forEach(function (o) {
+        var u = frac(t * 0.12 + o.k / 3);
+        o.e.setAttribute("cx", lerp(lx0, lx1, u)); o.e.setAttribute("cy", ys[o.i]);
+        o.e.setAttribute("opacity", (smooth(0, 0.06, u) * (1 - smooth(0.92, 1, u))).toFixed(3));
+      });
+      var row = Math.floor(frac(t * 0.12) * 9);
+      bars.forEach(function (r, n) { r.setAttribute("fill", n === row ? "#c9cdf3" : "#e6e6e2"); });
+      sense.setAttribute("d", pathD(function (u) {
+        var y = lerp(40, 420, u);
+        return [sx0 + 26 * Math.sin(TAU * 1.5 * u - 1.2 * t), y];
+      }, 60));
+    });
+  })();
+
+  /* 64-byte frame as an 8 x 8 byte map */
+  (function () {
+    var svg = document.getElementById("bytemap"); if (!svg) return;
+    var W = NARROW ? 560 : 1000, P = NARROW ? 42 : 56, gx = NARROW ? 36 : 230, gy = 20, fs = NARROW ? 19 : 16;
+    var H = gy + 8 * P + 20;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var ROWS = [
+      ["header", "magic LIQB, version, kind", "#c4c4ca", "#5e5e63"], ["@root", "structure", C[0], INK[0]], ["@flux", "representation", C[1], INK[1]],
+      ["@epist μ", "evidence for", C[2], INK[2]], ["@epist λ", "evidence against", "#b18ae6", INK[2]], ["@tempo · @joule", "time and energy", null, "#5e5e63"],
+      ["integrity", "16-byte prefix", "#9d9da6"], ["", "", "#9d9da6"]];
+    var cells = [];
+    for (var r = 0; r < 8; r++) {
+      txt(svg, gx - 12, gy + r * P + P / 2 + 5, (r * 8 < 10 ? "0" : "") + r * 8, "svg-tiny", { "text-anchor": "end", style: "font-family:var(--mono);font-size:" + (fs - 3) + "px" });
+      for (var k = 0; k < 8; k++) {
+        var col = (r === 0 && k < 4) ? "#6c6c72" : ROWS[r][2] || (k < 4 ? C[3] : C[4]);
+        var rc = el("rect", { x: gx + k * P, y: gy + r * P, width: P - 5, height: P - 5, rx: NARROW ? 7 : 9, style: "fill:" + col }, svg);
+        cells.push(rc);
+        if (r === 0 && k < 4) txt(svg, gx + k * P + (P - 5) / 2, gy + P / 2 + 3, "LIQB"[k], "svg-mono", { "text-anchor": "middle", style: "fill:#fff;font-weight:700;font-size:" + (fs + 2) + "px" });
+      }
+      if (ROWS[r][0]) {
+        var lx = gx + 8 * P + (NARROW ? 14 : 24), ly = gy + r * P + P / 2;
+        var span = r === 6 ? P / 2 : 0;
+        txt(svg, lx, ly + span - 1 + (NARROW ? 0 : -2), ROWS[r][0], "svg-mono", { style: "font-weight:600;font-size:" + fs + "px;fill:" + (ROWS[r][3] || "#5e5e63") });
+        var rng = r * 8 + "–" + (r === 6 ? 64 : r * 8 + 8);
+        txt(svg, lx, ly + span + fs + (NARROW ? 0 : -2), NARROW ? rng : ROWS[r][1] + "  ·  " + rng, "svg-tiny", { style: "font-size:" + (fs - 3) + "px" });
+      }
+    }
+    scene(svg, function (t) {
+      var at = Math.floor(frac(t * 0.09) * 64);
+      cells.forEach(function (c, n) {
+        var d = (at - n + 64) % 64;
+        c.setAttribute("opacity", (0.42 + 0.58 * Math.exp(-d / 6)).toFixed(3));
+      });
+    });
+  })();
+
+  /* meter grades that never promote */
+  (function () {
+    var svg = document.getElementById("grades"); if (!svg) return;
+    var G = [["est_j", "modelled", C[3], INK[3]], ["reported_j", "counter", C[0], INK[0]], ["measured_j", "shunt", C[1], INK[1]]];
+    var W = NARROW ? 560 : 1000, H = NARROW ? 470 : 220, fs = NARROW ? 22 : 18;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var pos = NARROW ? [[280, 70], [280, 235], [280, 400]] : [[170, 100], [500, 100], [830, 100]];
+    var bw = NARROW ? 300 : 230, bh = 70;
+    G.forEach(function (g, i) {
+      var x = pos[i][0], y = pos[i][1];
+      el("rect", { x: x - bw / 2, y: y - bh / 2, width: bw, height: bh, rx: 35, fill: "#ffffff", "stroke-width": 2, style: "stroke:" + g[2] }, svg);
+      txt(svg, x, y + 2, g[0], "svg-mono", { "text-anchor": "middle", style: "font-weight:600;font-size:" + fs + "px;fill:" + g[3] });
+      txt(svg, x, y + 24, g[1], "svg-tiny", { "text-anchor": "middle", style: "font-size:" + (fs - 5) + "px" });
+    });
+    var marks = [];
+    for (var i = 0; i < 2; i++) {
+      var a = pos[i], b = pos[i + 1];
+      var x1 = NARROW ? a[0] : a[0] + bw / 2 + 14, y1 = NARROW ? a[1] + bh / 2 + 12 : a[1], x2 = NARROW ? b[0] : b[0] - bw / 2 - 14, y2 = NARROW ? b[1] - bh / 2 - 12 : b[1];
+      el("line", { x1: x1, y1: y1, x2: x2, y2: y2, stroke: "#c9c9c4", "stroke-width": 2, "stroke-dasharray": "3 6", "stroke-linecap": "round" }, svg);
+      var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      var g2 = el("g", { transform: "translate(" + mx + " " + my + ")" }, svg);
+      el("circle", { r: 17, fill: "#ffffff", stroke: "var(--joule)", "stroke-width": 2 }, g2);
+      el("path", { d: "M-6 -6 L6 6 M6 -6 L-6 6", stroke: "var(--joule)", "stroke-width": 2.4, "stroke-linecap": "round" }, g2);
+      marks.push(g2);
+    }
+    txt(svg, W / 2, NARROW ? 160 : 190, "a weaker grade never stands in for a stronger one", "svg-tiny", { "text-anchor": "middle", style: "font-size:" + (fs - 4) + "px" + (NARROW ? ";display:none" : "") });
+    scene(svg, function (t) {
+      marks.forEach(function (m, i) {
+        var p = 1 + 0.08 * Math.max(0, Math.sin(TAU * (t * 0.25 - i * 0.5)));
+        var tr = m.getAttribute("transform").replace(/ scale\([^)]*\)/, "");
+        m.setAttribute("transform", tr + " scale(" + p.toFixed(3) + ")");
+      });
+    });
+  })();
+
+  /* seven interpreters, one hash */
+  (function () {
+    var svg = document.getElementById("seven"); if (!svg) return;
+    var names = ["CPython 3.10", "CPython 3.11", "CPython 3.12", "CPython 3.13", "CPython 3.14", "CPython 3.15", "PyPy"];
+    var W = NARROW ? 560 : 1000, H = 380, fs = NARROW ? 19 : 15;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var px0 = NARROW ? 10 : 60, pw = NARROW ? 190 : 210, hx = NARROW ? 420 : 760, hy = 190;
+    var paths = [];
+    names.forEach(function (n, i) {
+      var y = 40 + i * 50;
+      el("rect", { x: px0, y: y - 18, width: pw, height: 36, rx: 18, fill: "#ffffff", stroke: "#e2e2dd", "stroke-width": 1.5 }, svg);
+      txt(svg, px0 + 18, y + 5, n, "svg-mono", { style: "font-size:" + fs + "px" });
+      paths.push(el("path", { d: "M" + (px0 + pw) + " " + y + " C " + (px0 + pw + 120) + " " + y + ", " + (hx - 160) + " " + hy + ", " + (hx - 70) + " " + hy, fill: "none", stroke: "#d6d6d1", "stroke-width": 1.6 }, svg));
+    });
+    el("circle", { cx: hx, cy: hy, r: 70, fill: "#17171a" }, svg);
+    txt(svg, hx, hy - 6, "96c44420…", "svg-mono", { "text-anchor": "middle", style: "fill:#fff;font-weight:600;font-size:" + (fs + 1) + "px" });
+    txt(svg, hx, hy + 18, "one compiler", "svg-tiny", { "text-anchor": "middle", style: "fill:#b9b9c2;font-size:" + (fs - 2) + "px" });
+    var dots = paths.map(function () { return el("circle", { r: 5, fill: "var(--flux)" }, svg); });
+    var lens = paths.map(function (p) { return p.getTotalLength ? p.getTotalLength() : 0; });
+    scene(svg, function (t) {
+      var u = frac(t * 0.22);
+      dots.forEach(function (d, i) {
+        if (!lens[i]) return;
+        var pt = paths[i].getPointAtLength(u * lens[i]);
+        d.setAttribute("cx", pt.x); d.setAttribute("cy", pt.y);
+        d.setAttribute("opacity", (smooth(0, 0.08, u) * (1 - smooth(0.9, 1, u))).toFixed(3));
+      });
+    });
+  })();
+
+  /* seed -> c1a -> c1b -> c1c, fixed point */
+  (function () {
+    var svg = document.getElementById("chain"); if (!svg) return;
+    var W = NARROW ? 560 : 1000, H = 170, fs = NARROW ? 20 : 17;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var N = ["seed", "c1a", "c1b", "c1c"], step = (W - 40) / 4, nw = NARROW ? 110 : 170;
+    var xs = N.map(function (_, i) { return 20 + step * i + step / 2; });
+    var pulses = [];
+    N.forEach(function (n, i) {
+      if (i) {
+        el("line", { x1: xs[i - 1] + nw / 2 + 6, y1: 70, x2: xs[i] - nw / 2 - 10, y2: 70, stroke: "#c9c9c4", "stroke-width": 2 }, svg);
+        el("path", { d: "M" + (xs[i] - nw / 2 - 16) + " 64 L" + (xs[i] - nw / 2 - 8) + " 70 L" + (xs[i] - nw / 2 - 16) + " 76", fill: "none", stroke: "#c9c9c4", "stroke-width": 2 }, svg);
+      }
+      var fp = i >= 2;
+      pulses.push(el("rect", { x: xs[i] - nw / 2, y: 40, width: nw, height: 60, rx: 30, fill: fp ? "#17171a" : "#ffffff", stroke: fp ? "#17171a" : "#e2e2dd", "stroke-width": 1.5 }, svg));
+      txt(svg, xs[i], 76, n, "svg-mono", { "text-anchor": "middle", style: "font-weight:600;font-size:" + fs + "px;fill:" + (fp ? "#fff" : "#1b1b1d") });
+    });
+    el("path", { d: "M" + (xs[2] - nw / 2 + 10) + " 116 Q " + ((xs[2] + xs[3]) / 2) + " 140, " + (xs[3] + nw / 2 - 10) + " 116", fill: "none", stroke: "var(--flux)", "stroke-width": 2 }, svg);
+    txt(svg, (xs[2] + xs[3]) / 2, 160, "identical · fixed point", "svg-tiny", { "text-anchor": "middle", style: "fill:var(--ok);font-weight:600;font-size:" + (fs - 3) + "px" });
+    scene(svg, function (t) {
+      var a = Math.floor(frac(t * 0.3) * 4);
+      pulses.forEach(function (p, i) { p.setAttribute("stroke-width", i === a ? 3.5 : 1.5); p.setAttribute("stroke", i === a ? "#4a56d6" : (i >= 2 ? "#17171a" : "#e2e2dd")); });
+    });
+  })();
+
   /* ---------- clock ---------- */
   function drawAll(t) { scenes.forEach(function (s) { if (s.visible) s.draw(t); }); }
   if (STILL) {
@@ -321,7 +499,7 @@
 
   /* ---------- gentle reveal ---------- */
   if (!STILL && "IntersectionObserver" in window) {
-    var items = document.querySelectorAll(".lead, .stage, .pair, .close");
+    var items = document.querySelectorAll(".lead, .stage, .pair, .close, .page-hero, .cards2, .compare, .code-stack, .gates, .reader, .refs-x, .timeline, .hashes, .grade-cards, .deps, .chan-cards, .refusals");
     var ro = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); ro.unobserve(e.target); } });
     }, { threshold: 0.12 });

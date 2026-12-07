@@ -12,6 +12,8 @@
   --tempo: #d9940f;  /* when it happens */
   --joule: #dc4f37;  /* what it costs   */
   --star: #dc4f37;
+  /* darker text shades of the five channels, for AA contrast on white */
+  --root-ink: #4450cc; --flux-ink: #0a6f6b; --epist-ink: #6e3fbf; --tempo-ink: #855800; --joule-ink: #b2381f;
   --focus: #4a56d6;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -33,7 +35,7 @@ code { font: 500 .92em var(--mono); color: var(--ink); }
 .brand i, .mark i { font-style: normal; color: var(--star); }
 .top nav { display: flex; gap: 28px; }
 .top nav a { text-decoration: none; color: var(--muted); font-size: 14px; letter-spacing: .01em; }
-.top nav a:hover { color: var(--ink); }
+.top nav a:hover, .top nav a[aria-current="page"] { color: var(--ink); }
 
 /* hero */
 .hero { position: relative; min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); display: grid; place-items: center; overflow: hidden; padding: 80px 24px 30vh; text-align: center; }
@@ -76,8 +78,8 @@ figcaption code { color: var(--muted); }
 .gauge-ctl label { font-size: 15px; color: var(--muted); }
 .gauge-ctl input { width: min(360px, 70vw); accent-color: var(--root); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.verdict { margin: 0; flex-basis: 100%; text-align: center; font-size: 17px; font-weight: 500; color: var(--flux); min-height: 1.6em; transition: color .3s; }
-.verdict.over { color: var(--joule); }
+.verdict { margin: 0; flex-basis: 100%; text-align: center; font-size: 17px; font-weight: 500; color: var(--flux-ink); min-height: 1.6em; transition: color .3s; }
+.verdict.over { color: var(--joule-ink); }
 
 /* close */
 .close { padding: clamp(96px, 11vw, 150px) 24px clamp(110px, 15vw, 200px); text-align: center; }
@@ -109,7 +111,8 @@ figcaption code { color: var(--muted); }
   body { font-size: 17px; }
   .top-in { padding: 0 18px; }
   .top nav { gap: 18px; }
-  .top nav a[href="#channels"], .top nav a[href="#energy"] { display: none; }
+  .top nav { gap: 16px; }
+  .top nav .wide-only { display: none; }
   .hero { padding-top: 72px; }
   .braid .svg-label.top { display: none; }
   .legend { display: flex; }
