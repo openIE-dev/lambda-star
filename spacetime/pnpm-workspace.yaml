@@ -1,0 +1,11 @@
+# pnpm settings for the site (pnpm 10+ reads them here, not from package.json).
+# tinyexec 1.5.1 (published 2026-12-06 22:52 UTC) was inside the build host's minimum-release-age
+# window on 2026-12-07; 1.5.0 is the same minor. Drop the override once 1.5.1 is old enough.
+overrides:
+  tinyexec: 1.5.0
+
+# No dependency build scripts run: esbuild finds its binary through its platform package, and the site
+# uses no image processing (sharp). Listed so pnpm records the decision instead of stopping on it.
+allowBuilds:
+  esbuild: false
+  sharp: false

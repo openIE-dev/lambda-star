@@ -1,0 +1,14 @@
+stores: one continuum, two forms (caterpillar, butterfly), seven scales, 64 x 64 finest cells
+cells not 0: caterpillar 232, butterfly 687 (of 4096 each)
+words held (8 bytes each): dense 8192, pyramid 10922, sparse Haar 2055 (293 nodes x 7 + 4)
+words read per value (a plain array read is 1):
+  random points, finest scale (20000): dense 1.00, pyramid 1.00, Haar 13.66, Haar with a cached path 22.19
+  random points, random scale (20000): dense 766.00, pyramid 1.00, Haar 9.84, Haar with a cached path 7.19
+  row order, finest scale (8192): dense 1.00, pyramid 1.00, Haar 13.79, Haar with a cached path 1.05
+  Morton order, finest scale (8192): dense 1.00, pyramid 1.00, Haar 13.79, Haar with a cached path 0.18
+  8 x 8 regions, finest scale (500 regions, 32000 values): dense 1.00, pyramid 1.00, Haar region decode 0.33
+  whole view, finest scale (2 views, 8192 values): dense 1.00, pyramid 1.00, Haar region decode 0.18
+Haar point read at scale s: at most 2 + 3 s + min(s, 5) words (25 at scale 6); most seen at scale 6: 25; reads over the bound: 0
+every store gives the same value: 56384 reads and 40192 region values, 0 different
+field record: 14 lines (2 forms x 7 scales), 23467 bytes, 149312 words read (field.txt)
+stores: OK

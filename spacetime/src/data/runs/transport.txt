@@ -1,0 +1,19 @@
+transport: n 128, least total squared distance 1826841
+receipt: holds on all 8128 pairs, smallest inner product 0
+brute force: same-time collisions 0, pairs whose paths cross in space at different times 90
+cell size 16, 65 time steps: same-cell meetings 383 (the receipt does not rule these out)
+swapped plan (labels 10 and 127): receipt refuses, cost +861062 (= 2 x 430531)
+crossing record: 90 lines, 4261 bytes, sha256 b4b36c8e452a764391994e9a6efaf960c4fb7fcf6470842dc09ca47f6ed910b5 (crossings.txt)
+closest in time: labels 11 and 12 pass one point 13/1935 of the move apart; crossings at one time: 0
+move record: 128 lines, 2852 bytes, sha256 f11fb003b68b357c8f6e5c84891f4b1077aca8bddb292e66883c2dce8dbc65c9 (move.txt)
+metamorphosis audit, labels of each caterpillar ring by butterfly part (body, wings 1-4):
+  ring 0: 0 11 0 5 0
+  ring 1: 0 5 0 11 0
+  ring 2: 0 10 0 6 0
+  ring 3: 8 2 0 6 0
+  ring 4: 8 0 4 0 4
+  ring 5: 0 0 5 0 11
+  ring 6: 0 0 10 0 6
+  ring 7: 0 0 9 0 7
+identity events: 128 continuations, 0 births, 0 deaths, 0 splits (every label has exactly one target), 0 merges
+transport: OK

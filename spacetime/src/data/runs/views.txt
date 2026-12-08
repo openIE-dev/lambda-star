@@ -1,0 +1,6 @@
+views: perspectives (quarter turns and translations of the 64 x 64 torus, zoom as a scale shift, form select) on the stores continuum (293 Haar nodes)
+composition: P1(P2(q)) = (P1 o P2)(q) on 10000 random pairs and queries, 0 fail; associative word for word on 10000 random triples, 0 fail
+schedules: 16 random views at the finest scale, 4096 values each, in 5 orders: 0 orders give other values
+  words read per value (Haar, cached path): row 1.04, column 1.03, Morton 2.11, random 11.31, 8 x 8 tiles 1.81
+lenses: 16 writable views (no zoom, one form): GetPut 0 fail, PutGet 0 fail, PutPut 0 fail; pyramid kept by path updates = pyramid rebuilt: 0 differ
+views: OK

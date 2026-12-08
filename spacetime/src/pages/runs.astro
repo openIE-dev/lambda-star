@@ -1,0 +1,193 @@
+---
+import Layout from '../layouts/Layout.astro';
+import transport from '../data/runs/transport.txt?raw';
+import stores from '../data/runs/stores.txt?raw';
+import flux from '../data/runs/flux.txt?raw';
+import views from '../data/runs/views.txt?raw';
+import versions from '../data/runs/versions.txt?raw';
+import vectors from '../data/runs/vectors.txt?raw';
+import sweep from '../data/runs/sweep.txt?raw';
+import puts from '../data/runs/puts.txt?raw';
+import topology from '../data/runs/topology.txt?raw';
+import timing from '../data/runs/timing.txt?raw';
+
+const base = [
+  {
+    id: 'transport', name: 'transport', title: 'A form changes; every part keeps its name.',
+    what: 'Moves the 128 labels of a caterpillar onto 128 places on a butterfly by the plan of least total squared distance, then checks the plan three ways: a proof over every pair of labels, a brute-force search for meetings, and an audit of where each ring of the caterpillar lands.',
+    out: transport,
+    shows: [
+      'The pair check holds on all 8,128 pairs, so no two labels are ever in one place at one time.',
+      'Brute force agrees: 0 meetings at one time, while 90 pairs cross in space at different times.',
+      'Swapping two targets makes the check refuse the plan.',
+      'The crossing record and the move record are the same bytes from both code generators, and their SHA-256 computed in Λ* equals the standard tool\'s.',
+    ],
+    not: [
+      'Plans that are rounded or approximate; they do not get this proof and must be checked cell by cell.',
+      'Paths other than straight lines.',
+      'Parts that are born, die, split or merge; this move has none. See topology.',
+    ],
+  },
+  {
+    id: 'stores', name: 'stores', title: 'Three stores, one meaning.',
+    what: 'Holds one continuum (a caterpillar and a butterfly on a 64 × 64 grid, at seven scales) three ways: a plain array, a pyramid of sums and a sparse tree. Reads the same values from each, in six patterns, and counts the 8-byte words each read costs.',
+    out: stores,
+    shows: [
+      'Every store gives the same value on every read: 56,384 point reads and 40,192 region values, 0 different.',
+      'A point read from the sparse tree never exceeds its stated bound (25 words at the finest scale), and reaches it.',
+      'Read in Morton order or a region at a time, the sparse tree costs less per value than a plain array.',
+    ],
+    not: [
+      'Time: these are counts of words read. See timing.',
+      'A store that approximates; all three here are exact. See sweep.',
+    ],
+  },
+  {
+    id: 'flux', name: 'flux', title: 'A velocity turns with the view.',
+    what: 'Writes the transport move three ways: one 2-vector per cell, one number per cell face, and a table naming where every read came from. Turns the view a quarter and compares each channel with the turned move worked out directly.',
+    out: flux,
+    shows: [
+      'Turned as a vector, the velocity is right on all 104 moving cells. Left as plain numbers, it is wrong on all 104. The density is right either way.',
+      'Face fluxes balance on every cell at every step: 262,144 cell-steps, 0 failures.',
+      'Eight table rows name every read, so a 16-bit handle is enough.',
+    ],
+    not: [
+      'How a vector leaves the continuum in 64-byte frames. See vectors.',
+      'How the table changes between versions of a program. See versions.',
+    ],
+  },
+  {
+    id: 'views', name: 'views', title: 'A perspective is evaluation; an order is a schedule.',
+    what: 'Builds perspectives (quarter turns, shifts, zoom as a change of scale, choice of form) as maps on queries, composes them, reads views in five orders, and writes through views that can be written.',
+    out: views,
+    shows: [
+      'Composing two perspectives gives the same reads as applying them in turn, and composition is associative: 0 failures in 10,000 cases each.',
+      'Five orders give the same values at different costs, and the cheapest order depends on the view.',
+      'Writing through a view obeys the three laws of a well-behaved two-way view, and keeps the pyramid exact.',
+    ],
+    not: [
+      'Writing through a view that is not one to one, such as a zoom. See puts.',
+    ],
+  },
+];
+
+const more = {
+  topology: {
+    id: 'topology', name: 'topology', title: 'Forms tear and join; every label keeps its name.',
+    what: 'Carries labelled points on a 64 × 64 grid through ten steps in which a hole fills, a form splits, half of it jumps twice, two forms merge, a form dies, one is born and a hole opens. A form is a connected group of labels, and every change goes into an event log.',
+    out: topology,
+    shows: [
+      'The log replays from nothing to every step: 335 births, 31 deaths and 494 moves of labels; 4 births, 1 death, 1 split, 1 merge and 26 continuations of forms.',
+      'Three tampered logs are refused at the step where they go wrong.',
+      'Matching forms by overlap instead of by label reads each jump as a death and a birth, twice.',
+    ],
+    not: ['The same in a field store, with the moves driven by the field.'],
+  },
+  sweep: {
+    id: 'sweep', name: 'sweep', title: 'An approximate store stays within its bound.',
+    what: 'Makes approximate stores from the sparse tree by dropping small details, by threshold (13 values) or below a resolution (7 values). Each store declares a bound, the largest detail it dropped, and all 10,922 reads of both forms at every scale are compared with the exact continuum.',
+    out: sweep,
+    shows: [
+      'On all 20 stores, no read exceeds the bound the store declares, and the bound never rises as the store refines.',
+      'With nothing dropped, the store equals the exact tree word for word.',
+      'The tree shrinks from 2,055 words to as few as 4, and a finest read from 13.79 words to 2. At about 1,000 words, dropping by threshold beats dropping by resolution: mean error at the finest scale 0.41 against 0.54.',
+    ],
+    not: ['A bound per scale: each store states one bound for every scale.', 'Time: the costs here are words read.'],
+  },
+  timing: {
+    id: 'timing', name: 'timing', tag: 'Checksums equal', title: 'Words are not time.',
+    what: 'Times the stores\' reads on one x86-64 machine with 32 CPUs. A Λ* program has no clock, so each workload is a separate run, timed from outside in CPU time and paired with a run that does everything but the reads: 4,194,304 values per workload, 11 pairs per figure, the median, two runs. The output is unedited except that the processor\'s model name is left out.',
+    out: timing,
+    shows: [
+      'A point read from the sparse tree reads 13.79 words and takes 2 to 3 dense reads. The tree is about 16 KB and stays in cache, so time follows the instructions run, not the words read.',
+      'In Morton order the tree reads 0.18 words a value and takes about as long as the plain array in that order.',
+      'Region decodes take about one plain read a value.',
+      'The second code generator runs the same reads 1.3 to 4.5 times slower.',
+    ],
+    not: ['A quiet machine: the host was shared and heavily loaded, so the multiples hold to about ±50%.', 'Stores larger than the caches.', 'Other processors.', 'Energy: Not measured.'],
+  },
+  versions: {
+    id: 'versions', name: 'versions', title: 'Old handles keep their meaning.',
+    what: 'Grows the table of where reads come from across versions of a program, under four rules: rows are only appended; each version\'s hash chains from the last; a stream of handles is bound to one table\'s hash and length; a full table refuses new rows. Reads 16 streams of 4,096 handles against four tables, including two lines of versions that share a version number, with 1 handle in 64 astray.',
+    out: versions,
+    shows: [
+      'Without the binding, 5,148 frames are misread. With it, none: 8 streams are accepted and 8 refused whole.',
+      'Every old handle keeps its row as the table grows (21 of 21). A table sorted instead of appended would move 6 of 8.',
+      'Version 1 is the flux test\'s table, with the same SHA-256.',
+    ],
+    not: ['Compacting a table.', 'How a reader fetches and checks a newer table.'],
+  },
+  vectors: {
+    id: 'vectors', name: 'vectors', title: 'A vector crosses a boundary whole.',
+    what: 'Writes the move\'s velocity (one 2-vector per cell, 104 cells moving) as a region read of 4,096 queries in 64-byte frames, four ways: one frame per component by position; one per component with a tag; tagged components under a parent frame; one value frame over one data frame. Reads each back, turns it a quarter, and damages each stream at 8 vectors.',
+    out: vectors,
+    shows: [
+      'All four ways read back exactly and turn right by the vector rule.',
+      'Damaged, the positional frames read a swap and a splice wrong, and the tagged frames a splice. The two grouped ways refuse every damage.',
+      'One value frame over one data frame is 128 bytes for 2 to 5 components.',
+    ],
+    not: ['Integrity over a whole region read.'],
+  },
+  puts: {
+    id: 'puts', name: 'puts', title: 'Writing through a zoom follows a stated rule.',
+    what: 'Writes through views that see many cells as one: a block\'s sum at a coarser scale (4 to 4,096 cells) and both forms at one point (2 cells). Tries six rules for where a change goes, on 2,000 random states and pairs of writes per view, and checks the three laws of a well-behaved two-way view.',
+    out: puts,
+    shows: [
+      'Overwriting breaks GetPut (975 failures). Spreading the change evenly breaks PutPut (1,780). Keeping the tree\'s details in integers breaks PutGet (1,875, from rounding).',
+      'Keeping each cell\'s difference from the even spread keeps all three laws, and so does putting the whole change in one cell. The first moves a cell by at most 125; the second moves one cell by 500.',
+    ],
+    not: ['Views other than sums.'],
+  },
+};
+const by = Object.fromEntries(base.map((t) => [t.id, t]));
+const tests = ['transport', 'topology', 'stores', 'sweep', 'timing', 'flux', 'versions', 'vectors', 'views', 'puts'].map((k) => by[k] || more[k]);
+const data = [
+  { f: 'move.txt', what: 'The move: label, target, start point, end point (transport).', sha: 'f11fb003b68b357c8f6e5c84891f4b1077aca8bddb292e66883c2dce8dbc65c9' },
+  { f: 'crossings.txt', what: 'Every pair whose paths cross, with both times and the point, in exact fractions (transport).', sha: 'b4b36c8e452a764391994e9a6efaf960c4fb7fcf6470842dc09ca47f6ed910b5' },
+  { f: 'field.txt', what: 'Every block of both forms at all seven scales, as the sparse tree returns it (stores).', sha: '716df82eb27917723c1feb371f7eca43bf381cd56f17f4c239935053c5ddb4e4' },
+];
+---
+<Layout title="What runs — Λ* Spacetime" description="The tests of Λ* Spacetime that run today, with their output unedited: transport, stores, flux and views, written in Λ* and built by its own compiler." page="runs">
+  <section class="page-head" aria-labelledby="runs-title">
+    <h1 id="runs-title">What runs today.</h1>
+    <p class="sub">Ten test programs, written in Λ* and built by Λ*'s own compiler for 64-bit Linux. Each prints what it checked, and nine of them end with OK only if every check holds. The output below is copied from the run, unedited.</p>
+    <p class="sub how">Every program was built twice, by the compiler's two code generators. Both builds print the same output and write the same files, byte for byte.</p>
+    <nav class="toc" aria-label="On this page">
+      <ol>
+        {tests.map((t) => <li><a href={`#${t.id}`}><code>{t.name}</code> {t.title}</a></li>)}
+        <li><a href="#data">The data the pictures use</a></li>
+      </ol>
+    </nav>
+  </section>
+
+  {tests.map((t) => (
+    <section class="run" id={t.id} aria-labelledby={`${t.id}-t`}>
+      <div class="run-in">
+        <p class="run-name"><code>{t.name}</code> <span class="tag ok">{t.tag || 'OK'}</span></p>
+        <h2 id={`${t.id}-t`}>{t.title}</h2>
+        <p class="run-what">{t.what}</p>
+        <pre class="out" tabindex="0" aria-label={`Output of ${t.name}`}><code>{t.out.trimEnd()}</code></pre>
+        <div class="run-cols">
+          <div>
+            <h3>What it shows</h3>
+            <ul>{t.shows.map((s) => <li>{s}</li>)}</ul>
+          </div>
+          <div>
+            <h3>What it does not show</h3>
+            <ul>{t.not.map((s) => { const m = s.match(/^(.*) See (\w+)\.$/); return m ? <li>{m[1]} <a href={`#${m[2]}`}>See {m[2]}.</a></li> : <li>{s}</li>; })}</ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="run" id="data" aria-labelledby="data-t">
+    <div class="run-in">
+      <h2 id="data-t">The data the pictures use.</h2>
+      <p class="run-what">The pictures on these pages are drawn from files the programs wrote. Here they are, with their SHA-256. The transport test prints the hashes of its two files itself.</p>
+      <ul class="files">
+        {data.map((d) => <li><a href={`data/${d.f}`} download><code>{d.f}</code></a> <span>{d.what}</span> <code class="sha">{d.sha}</code></li>)}
+      </ul>
+    </div>
+  </section>
+</Layout>

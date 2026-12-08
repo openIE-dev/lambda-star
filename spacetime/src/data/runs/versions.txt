@@ -1,0 +1,27 @@
+versions: the resolution table's versioning (D-384), rule V1-V4
+version 1: 8 rows, flux's (8 handles as flux gave them); plain sha256 685b6e086c6365fecd0926084b33953fe3a8a4f53cd58aefcb45fe1dccb37809 = flux's
+  H1 d8a0460e77cdff9221147a85deb0ce4228f6a9ddc7228e0396c580c5ff3d7ab4
+version 2: 13 rows (+5), H2 81444805ce096aff1241dd13c4cb38ec1153571fc069bd26e3f81a5f76fe9c9f
+version 3: 16 rows, H3 25d898f36eadbf27d73f453025cfe34e3764c202069053f1beb029e7204f7230
+branch B, a divergent version 2: 12 rows, H2' 864bfa3e029cce6175ea9d9009ff28daa773e168be851f442e905537abbba0d6
+re-read tuples that came back with their old handle: 21 of 21; bytes of earlier versions changed later: 0
+  stream v1 read by v1: unbound 4032 right, 0 misread, 64 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v1 read by v2: unbound 4032 right, 39 misread, 25 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v1 read by v3: unbound 4032 right, 64 misread, 0 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v1 read by B : unbound 4032 right, 38 misread, 26 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v2 read by v1: unbound 2506 right, 0 misread, 1590 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream v2 read by v2: unbound 4032 right, 0 misread, 64 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v2 read by v3: unbound 4032 right, 20 misread, 44 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v2 read by B : unbound 2516 right, 1237 misread, 343 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream v3 read by v1: unbound 2042 right, 0 misread, 2054 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream v3 read by v2: unbound 3255 right, 0 misread, 841 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream v3 read by v3: unbound 4032 right, 0 misread, 64 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+  stream v3 read by B : unbound 2044 right, 989 misread, 1063 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream B  read by v1: unbound 2689 right, 0 misread, 1407 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream B  read by v2: unbound 2657 right, 1385 misread, 54 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream B  read by v3: unbound 2692 right, 1376 misread, 28 refused; bound (refused) 0 right, 0 misread, 4096 refused
+  stream B  read by B : unbound 4032 right, 0 misread, 64 refused; bound (accepted) 4032 right, 0 misread, 64 refused
+16 streams of 4096 frames (1 in 64 stray): unbound 52657 right, 5148 misread, 7731 refused; bound 32256 right, 0 misread, 33280 refused (8 streams accepted, 8 refused)
+a sorted table instead: version 3 gives 6 of version 1's 8 handles to another row
+full table: 65536 rows; one more is refused; an existing row still resolves (handle 40000); a 16-bit handle that wrapped would name row 0
+versions: OK
