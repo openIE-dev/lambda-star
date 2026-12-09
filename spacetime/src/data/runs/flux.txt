@@ -1,7 +1,0 @@
-flux: transport's move (n 128, least total squared distance 1826841) three ways
-turned a quarter: least total 1826841, labels whose target differs 0 (the cost matrix is the same, number for number)
-one 2-vector per cell, the turned view against the turned move, cells that differ (104 cells move): density 0, vector rule 0, scalar rule 104
-one scalar per face, 64 steps: 1175 face crossings; per-cell receipt fails on 0 of 262144 cell-steps; steps whose total is not 128: 0; steps of more than one cell: 0
-resolution table: 8 rows (form, perspective, scale, path, version), handles 0..7 in 16 bits, sha256 685b6e086c6365fecd0926084b33953fe3a8a4f53cd58aefcb45fe1dccb37809
-provenance: caterpillar 0, butterfly 1, turned 2 and 3; the move 4, the turned move 5, the move seen turned 6 (same values as 5, other path), face fluxes 7
-flux: OK

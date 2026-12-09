@@ -1,271 +1,218 @@
 ---
+import fs from 'node:fs';
+import crypto from 'node:crypto';
 import Layout from '../layouts/Layout.astro';
-import moveTxt from '../data/move.txt?raw';
-import crossTxt from '../data/crossings.txt?raw';
-import fieldTxt from '../data/field.txt?raw';
-import { parseMove, parseCrossings, parseField, quarterTurn, fieldPaths as fp, arrows, arrowBox, fmt } from '../lib/space.mjs';
+import plateTxt from '../data/plate.txt?raw';
+import { parseField, queryIndex, frameOffset, readFrame, heatPaths, SHADES, CH } from '../lib/probe.mjs';
 
-// Every picture below is drawn from what the Λ* test programs wrote. If the data stops matching the
-// recorded run, the build stops here rather than show a picture that disagrees with the words.
-const moves = parseMove(moveTxt);
-const cross = parseCrossings(crossTxt);
-const field = parseField(fieldTxt);
-const qt = quarterTurn(moves);
-if (moves.length !== 128 || cross.length !== 90 || qt.rows.length !== 104 || qt.vectorBad !== 0 || qt.scalarBad !== 104)
-  throw new Error('spacetime: the data does not match the recorded run');
-
-const r1 = (n: number) => Math.round(n * 10) / 10;
-
-// 1 · the move (hero)
-const movePaths = moves.map((m) => `M${m.ax} ${m.ay}L${m.bx} ${m.by}`).join('');
-const dots = (pts: number[][]) => pts.map(([x, y]) => `M${r1(x)} ${r1(y)}m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0`).join('');
-const fromDots = dots(moves.map((m) => [m.ax, m.ay]));
-const toDots = dots(moves.map((m) => [m.bx, m.by]));
-const crossRings = cross.map((c) => `M${r1(c.x)} ${r1(c.y)}m-5.5 0a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0`).join('');
-
-// 2 · the field at seven scales, as the sparse tree returns it: per form and scale, cells grouped by shade
-const fieldPaths = (f: number, s: number) => fp(field, f, s);
-const scales = [0, 1, 2, 3, 4, 5, 6].map((s) => ({
-  s, n: 1 << s, cat: fieldPaths(0, s), bfy: fieldPaths(1, s),
-  nzCat: field[0][s].filter((x) => x).length, nzBfy: field[1][s].filter((x) => x).length,
-}));
-const fine = scales[6];
-
-// 3 · the quarter turn: average motion per moving cell, in the turned frame
-const truthA = arrows(qt.rows, 'truth'), vecA = arrows(qt.rows, 'vec'), scaA = arrows(qt.rows, 'sca');
-const turnBox = arrowBox(qt.rows, ['truth', 'sca']);
-
-// 4 · crossings by how far apart in time the two labels pass
-const gaps = cross.map((c) => ({ g: Math.abs(c.t - c.u), c })).sort((a, b) => a.g - b.g);
-const closest = gaps[0];
-const gapDots = gaps.map(({ g }, k) => `M${r1(40 + g * 920)} ${26 + (k % 5) * 16}m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0`).join('');
-
-// 5 · words read per value: one sparse tree, the same values, five orders (stores test, cached path)
-const orders = [
-  { label: 'Random points', v: 22.19 },
-  { label: 'Row order', v: 1.05 },
-  { label: '8 × 8 regions', v: 0.33 },
-  { label: 'Morton order', v: 0.18 },
-  { label: 'The whole view', v: 0.18 },
-];
-const lo = Math.log10(0.1), hi = Math.log10(40);
-const X = (v: number) => r1(((Math.log10(v) - lo) / (hi - lo)) * 1000);
-const one = X(1);
-
-// 6 · the resolution table, as the flux test interned it
-const rows = [
-  ['0', 'the caterpillar', 'as given', 'the 1024 grid', 'direct'],
-  ['1', 'the butterfly', 'as given', 'the 1024 grid', 'direct'],
-  ['2', 'the caterpillar', 'a quarter turn', 'the 1024 grid', 'direct'],
-  ['3', 'the butterfly', 'a quarter turn', 'the 1024 grid', 'direct'],
-  ['4', 'the move', 'as given', '64 × 64 cells', 'direct'],
-  ['5', 'the move', 'a quarter turn', '64 × 64 cells', 'direct'],
-  ['6', 'the move', 'a quarter turn', '64 × 64 cells', 'through the view'],
-  ['7', 'the move', 'as given', '64 × 64 cells', 'face fluxes'],
-];
+// The probe's first frame is put on the page at build time, from the bytes the Λ* program plate wrote, so the
+// evidence is there before any script runs. The build stops if those bytes do not read clean.
+const field = parseField(plateTxt);
+const bin = new Uint8Array(fs.readFileSync('public/data/plate.bin'));
+const sha16 = (b: Uint8Array) => new Uint8Array(crypto.createHash('sha256').update(b).digest()).subarray(0, 16);
+const eq = (a: Uint8Array, b: Uint8Array) => a.every((x, i) => x === b[i]);
+const J = 2, S = 3, B = 26, Q = queryIndex(J, S, B);
+const W = bin.slice(frameOffset(Q), frameOffset(Q) + 192);
+const cat = new Uint8Array(64); cat.set(W.subarray(128, 176)); cat.set(W.subarray(112, 128), 48);
+const seals = [eq(sha16(W.slice(0, 48)), W.subarray(48, 64)), eq(sha16(W.slice(64, 112)), W.subarray(112, 128)), eq(sha16(cat), W.subarray(176, 192))];
+const first = readFrame(W, 0, Q, seals);
+if (bin.length !== 193600 || !first.ok || !first.sealOk) throw new Error('spacetime: plate.bin does not read clean');
+const heat = heatPaths(field[J].cells);
+const n = 1 << S, z = 64 / n;
+let gridD = ''; for (let i = 1; i < n; i++) gridD += `M${i * z} 0V64M0 ${i * z}H64`;
+const h2 = (v: number) => v.toString(16).padStart(2, '0');
+const WORD: Record<string, string> = { hdr: "the frame's own header", root: 'what it means', flux: 'how it changes', epist: 'how sure we are', tempo: 'when it happens', joule: 'what it costs', seal: 'its seal' };
+const bytes = Array.from(W.subarray(0, 64), (v, i) => ({ v: h2(v), ch: CH(i), label: `byte ${i}, ${WORD[CH(i)]}, ${h2(v)}` }));
+const rows = first.rows!;
 ---
-<Layout title="Λ* Spacetime — a whole space, as one value" description="Λ* Spacetime is work on making a whole continuum one value of Λ*: several forms in one space, every scale at once, and a name for every part that it keeps while the forms change. Ten of its tests run today." page="spacetime">
+<Layout title="Λ* Spacetime — space, kept whole" description="Λ* Spacetime holds a field as one value: every point, every scale and every moment, with everything each point carries. Read it anywhere and the answer comes back as a sealed 64-byte frame." page="spacetime">
 
-  <!-- 1 · Hero: the move, drawn from the transport test's own record -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-in">
-      <div class="hero-head">
+    <!-- 1 · Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <svg class="hero-threads hero-field" id="hero-field" viewBox="0 0 1440 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"></svg>
+      <div class="hero-in">
         <p class="mark" aria-hidden="true"><span>Λ</span><i>*</i></p>
-        <h1 id="hero-title">A whole space, as one&nbsp;value.</h1>
+        <h1 id="hero-title">Λ* Spacetime keeps<br>space whole.</h1>
+        <p class="sub">Every point, every scale and every moment of a field, held as one value, with everything each point carries.</p>
+        <p class="sub how">Read it anywhere, at any scale, and the answer comes back as a sealed 64-byte frame.</p>
+        <a class="cue" href="#points-sec"><span>See how</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
       </div>
-      <figure class="hero-fig" id="move-fig">
-        <svg id="move" class="move" viewBox="96 262 800 480" role="img" aria-labelledby="move-t move-d">
-          <title id="move-t">A caterpillar of 128 labels moving onto a butterfly</title>
-          <desc id="move-d">128 points in eight rings along a caterpillar each travel in a straight line to a point on a butterfly's body or wings. Their paths cross one another 90 times in space; each crossing is marked with a ring.</desc>
-          <path class="mv-path" d={movePaths} />
-          <path class="mv-to" d={toDots} />
-          <path class="mv-from" d={fromDots} />
-          <path class="mv-cross" d={crossRings} />
-          <g id="mv-now" class="mv-now"></g>
-        </svg>
-        <ul class="key" aria-label="Key">
-          <li class="k-from">the caterpillar, where each label starts</li>
-          <li class="k-to">the butterfly, where it ends</li>
-          <li class="k-cross">two paths cross in space</li>
-        </ul>
-        <div class="mv-ctl">
-          <button id="mv-play" class="btn small" type="button">Play the move</button>
-          <label class="sr" for="mv-t">Time in the move</label>
-          <input id="mv-t" type="range" min="0" max="1000" value="1000" step="1">
-          <p id="mv-read" class="mv-read" aria-live="off">The whole move: 90 crossings in space, none at one time.</p>
-        </div>
-        <figcaption>Drawn from the transport test's own record (<a href="runs.html#transport">its output</a>): 128 labels on a caterpillar go to 128 places on a butterfly along straight lines, by the plan of least total squared distance. The paths cross 90 times in space. A check in the test proves no two labels are ever in one place at one time.</figcaption>
-      </figure>
-      <div class="hero-sub">
-        <p class="sub">Λ* Spacetime is work on making a whole continuum one value of the language: several forms in one space, every scale at once, and a name for every part that it keeps while the forms change.</p>
-        <p class="sub how">For programs about space: fields, bodies, scenes and the sensors that read them. A design in progress; ten of its tests run today, written in Λ* and built by Λ*'s own compiler.</p>
-      </div>
-      <div class="hero-act ctas">
-        <a class="btn primary" href="runs.html">See what runs</a>
-        <a class="link" href="#store">How it works</a>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 2 · One store, two forms, seven scales -->
-  <section class="band soft" id="store" aria-labelledby="st-title">
-    <div class="lead">
-      <h2 id="st-title">Two forms share one store.</h2>
-      <p>A caterpillar and a butterfly live in one 64 × 64 continuum that can be read at seven scales. A block at any scale is the sum of the cells under it.</p>
-    </div>
-    <figure class="stage field-stage" id="field-fig">
-      <div class="field-wrap">
-        <svg id="field" class="field" viewBox="0 0 64 64" role="img" aria-labelledby="field-t">
-          <title id="field-t">The continuum at the finest scale: the caterpillar's eight overlapping discs and the butterfly's four wings and body, in one 64 by 64 grid.</title>
-          <g id="fd-cat" class="fd-cat">{fine.cat.map((p) => <path d={p.d} fill-opacity={p.o} />)}</g>
-          <g id="fd-bfy" class="fd-bfy">{fine.bfy.map((p) => <path d={p.d} fill-opacity={p.o} />)}</g>
+    <!-- 2 · Every point carries six -->
+    <section class="band" id="points-sec" aria-labelledby="pt-title">
+      <div class="lead">
+        <h2 id="pt-title">Every point carries six.</h2>
+        <p>A field is not a grid of numbers. Each point can carry all six channels, and keeps them as the field changes.</p>
+      </div>
+      <ul class="legend" aria-label="The six channels">
+        <li data-ch="root">what it means</li>
+        <li data-ch="flux">how it changes</li>
+        <li data-ch="epist">how sure we are</li>
+        <li data-ch="tempo">when it happens</li>
+        <li data-ch="joule">what it costs</li>
+        <li class="sense" data-ch="sense">how it meets the physical world</li>
+      </ul>
+      <figure class="stage">
+        <svg id="points" class="points-fig" viewBox="40 30 920 560" role="img" aria-labelledby="points-t">
+          <title id="points-t">A field of points, each drawn as a ring of five coloured channels with a dotted sixth around it. A warm region drifts across the field: the rings grow where the field is high, and a short arrow at each point shows which way it is changing.</title>
         </svg>
-        <div class="field-side">
-          <div class="seg" role="group" aria-label="Which form to read">
-            <button type="button" class="seg-b" data-form="both" aria-pressed="true">Both forms</button>
-            <button type="button" class="seg-b" data-form="cat" aria-pressed="false">Caterpillar</button>
-            <button type="button" class="seg-b" data-form="bfy" aria-pressed="false">Butterfly</button>
+        <figcaption>Illustrative. Each ring is one point of a field: the five channels around it, and the dotted sixth, <code>@sense</code>. The ring grows with the field's value; the arrow shows how the field changes there.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 3 · Contrast -->
+    <section class="band soft" id="flat" aria-labelledby="fl-title">
+      <div class="lead">
+        <h2 id="fl-title">Most code flattens space.</h2>
+        <p>In ordinary code a field becomes an array before the first line runs. Its scales, its frame and the names of its parts are lost on the way down.</p>
+      </div>
+      <div class="pair">
+        <figure>
+          <svg id="lossy" class="mini" viewBox="0 0 420 460" role="img" aria-labelledby="lossy-t">
+            <title id="lossy-t">Ordinary code: a field of points, each with its channels, collapses into one row of plain grey numbers.</title>
+          </svg>
+          <figcaption>Ordinary code</figcaption>
+        </figure>
+        <figure>
+          <svg id="whole" class="mini" viewBox="0 0 420 460" role="img" aria-labelledby="whole-t">
+            <title id="whole-t">Λ* Spacetime: the field stays whole, each point keeps its channels, and the field can be read at every scale, outlined in turn.</title>
+          </svg>
+          <figcaption>Λ* Spacetime</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4 · Every scale -->
+    <section class="band" id="scales-sec" aria-labelledby="sc-title">
+      <div class="lead">
+        <h2 id="sc-title">One value. Every scale.</h2>
+        <p>The field is held at every scale at once. A coarse read is the exact sum of what lies under it, and nothing is flattened to get it.</p>
+      </div>
+      <figure class="stage narrow">
+        <svg id="scales" class="scales-fig" viewBox="250 20 500 770" role="img" aria-labelledby="scales-t">
+          <title id="scales-t">Five layers of one field stacked from fine to coarse: 16 by 16 blocks, then 8 by 8, 4 by 4, 2 by 2 and one. Each block is the sum of the four beneath it. A dashed probe passes through all five layers at one point.</title>
+        </svg>
+        <figcaption>Illustrative: one field at five scales, each block the sum of the four beneath it; the dashed probe reads all of them at one point. In Λ*, a plain array, a pyramid of sums and a sparse tree holding one field give the same answer on all 96,576 reads.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5 · Probe a frame -->
+    <section class="band soft" id="probe-sec" aria-labelledby="pr-title">
+      <div class="lead">
+        <h2 id="pr-title">Sixty-four bytes. Probe one.</h2>
+        <p>Every read of space answers with a frame. These are real: a Λ* program keeps heat on a plate at every scale and writes each read as a sealed frame. Pick a block. Flip a byte.</p>
+      </div>
+      <figure class="stage probe touch" id="probe">
+        <div class="pr-wrap">
+          <div class="pr-left">
+            <svg id="pf" class="pf" viewBox="0 0 64 64" tabindex="0" role="group" aria-label="The plate after step 64. Selected block 2, 3 of 8 by 8. Arrow keys move it.">
+              <g id="pf-heat">{heat.map((p) => <path d={p.d} fill={SHADES[p.o]} />)}</g>
+              <path id="pf-grid" class="pf-grid" d={gridD} />
+              <rect id="pf-sel" class="pf-sel" x={(B % n) * z} y={Math.floor(B / n) * z} width={z} height={z} />
+            </svg>
+            <p id="pf-where" class="pf-where">After step 64, scale 3 (8 × 8 blocks), block 2, 3.</p>
+            <div class="pr-ctl">
+              <div class="seg" role="group" aria-label="When to read">
+                <button type="button" class="seg-b" data-step="0" aria-pressed="false">Step 8</button>
+                <button type="button" class="seg-b" data-step="1" aria-pressed="false">Step 32</button>
+                <button type="button" class="seg-b" data-step="2" aria-pressed="true">Step 64</button>
+              </div>
+              <div class="seg" role="group" aria-label="At what scale">
+                <button type="button" class="seg-b" data-scale="2" aria-pressed="false">4 × 4</button>
+                <button type="button" class="seg-b" data-scale="3" aria-pressed="true">8 × 8</button>
+                <button type="button" class="seg-b" data-scale="4" aria-pressed="false">16 × 16</button>
+              </div>
+              <div class="seg" role="group" aria-label="Which frame of the answer">
+                <button type="button" class="seg-b" data-kind="0" aria-pressed="true">Heat</button>
+                <button type="button" class="seg-b" data-kind="2" aria-pressed="false">Heat flow</button>
+                <button type="button" class="seg-b" data-kind="1" aria-pressed="false">Its data</button>
+              </div>
+            </div>
           </div>
-          <p id="field-read" class="field-read" aria-live="polite">Scale 6: 64 × 64 blocks. Caterpillar: {fine.nzCat} blocks not 0. Butterfly: {fine.nzBfy}.</p>
-          <dl class="facts">
-            <div><dt>One answer</dt><dd>A plain array, a pyramid of sums and a sparse tree hold this continuum. They give the same value on all 96,576 values read.</dd></div>
-            <div><dt>Less held</dt><dd>The sparse tree holds 2,055 words. The plain array holds 8,192.</dd></div>
-            <div><dt>A stated price</dt><dd>A read from the tree costs at most 25 words at the finest scale, and 25 is the most seen.</dd></div>
-            <div><dt>A stated error</dt><dd>Drop the tree's small details and it shrinks to as few as 4 words. No read then strays past the bound the store declares (<a href="runs.html#sweep">sweep</a>).</dd></div>
-          </dl>
+          <div class="pr-right">
+            <div id="pb" class="tf" role="group" aria-label="The 64 bytes of the frame. Each button flips one bit of that byte.">
+              {bytes.map((b) => <button type="button" class="tf-b" data-ch={b.ch} aria-label={b.label}>{b.v}</button>)}
+            </div>
+            <dl id="pb-read" class="tf-read">
+              <div data-ch="root"><dt>what it means</dt><dd class="v">{rows.root}</dd></div>
+              <div data-ch="flux"><dt>how it changes</dt><dd class="v">{rows.flux}</dd></div>
+              <div data-ch="epist"><dt>how sure we are</dt><dd class="v">{rows.epist}</dd></div>
+              <div data-ch="tempo"><dt>when it happens</dt><dd class="v">{rows.tempo}</dd></div>
+              <div data-ch="joule"><dt>what it costs</dt><dd class="v">{rows.joule}</dd></div>
+              <div data-ch="seal"><dt>its seal</dt><dd class="v">{rows.seal}</dd></div>
+            </dl>
+          </div>
         </div>
-      </div>
-      <div class="scales" role="group" aria-label="Read at a scale">
-        {scales.map((sc) => (
-          <button type="button" class="scale-b" data-scale={sc.s} aria-pressed={sc.s === 6 ? 'true' : 'false'} aria-label={`Scale ${sc.s}: ${sc.n} by ${sc.n} blocks`}>
-            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-              <g class="fd-cat">{sc.cat.map((p) => <path d={p.d} fill-opacity={p.o} />)}</g>
-              <g class="fd-bfy">{sc.bfy.map((p) => <path d={p.d} fill-opacity={p.o} />)}</g>
-            </svg>
-            <span>{sc.n} × {sc.n}</span>
-          </button>
-        ))}
-      </div>
-      <figcaption>Every block above is a value the sparse tree returned (<a href="runs.html#stores">the stores test</a>). Pick a scale or a form to read it that way.</figcaption>
-    </figure>
-  </section>
-
-  <!-- 3 · Identity -->
-  <section class="band" id="identity" aria-labelledby="id-title">
-    <div class="lead">
-      <h2 id="id-title">Every part keeps its name.</h2>
-      <p>A part's identity is a label it carries, never a place it happens to be. Two labels may pass one point at different times, never at the same time.</p>
-    </div>
-    <figure class="stage narrow">
-      <p class="g-call">Closest: two labels pass one point <strong>13/1935</strong> of the move apart.</p>
-      <svg class="gaps" viewBox="0 0 1000 130" role="img" aria-labelledby="gaps-t">
-        <title id="gaps-t">The 90 crossings, placed by how far apart in time the two labels pass the shared point, from 0 to the whole move. None is at 0; the closest is 13/1935 of the move.</title>
-        <line class="g-zero" x1="40" y1="6" x2="40" y2="118" />
-        <line class="g-axis" x1="40" y1="118" x2="960" y2="118" />
-        <path class="g-dots" d={gapDots} />
-        <path class="g-close" d={`M${r1(40 + closest.g * 920)} 26m-12 0a12 12 0 1 0 24 0a12 12 0 1 0-24 0`} />
-      </svg>
-      <div class="g-scale" aria-hidden="true"><span>0: at one time</span><span>the whole move apart</span></div>
-      <figcaption>Each dot is one of the 90 crossings in the test's record, placed by the gap in time between the two labels at the shared point.</figcaption>
-    </figure>
-    <ul class="points">
-      <li><strong>Proved, not sampled.</strong> One check on all 8,128 pairs of labels shows the plan never puts two labels in one place at one time, without stepping through the move.</li>
-      <li><strong>A wrong plan is refused.</strong> Swap two labels' targets and the same check refuses the plan.</li>
-      <li><strong>Nothing lost.</strong> All 128 labels continue. None is born, lost, split or merged, and every caterpillar ring lands on its own side of the butterfly.</li>
-      <li><strong>Forms can tear and join.</strong> In <a href="runs.html#topology">another test</a> forms split, merge, die and are born while every label keeps its name, and the event log replays every step.</li>
-    </ul>
-  </section>
-
-  <!-- 4 · Perspective -->
-  <section class="band soft" id="view" aria-labelledby="vw-title">
-    <div class="lead">
-      <h2 id="vw-title">A view turns what it carries.</h2>
-      <p>A perspective is a step of evaluation. Turn the view and each quantity changes by its own rule: a density keeps its value, and a velocity turns with the view.</p>
-    </div>
-    <div class="pair">
-      <figure>
-        <svg class="turn" viewBox={turnBox} role="img" aria-labelledby="tv-t">
-          <title id="tv-t">Velocities turned as vectors: every coloured arrow lies on the grey arrow of the turned move.</title>
-          <path class="t-truth" d={truthA.line} /><path class="t-truth-h" d={truthA.head} />
-          <path class="t-good" d={vecA.line} /><path class="t-good-h" d={vecA.head} />
-        </svg>
-        <figcaption><span class="ok">Turned as a vector</span> Right on {qt.rows.length - qt.vectorBad} of {qt.rows.length} cells</figcaption>
+        <div class="tf-foot">
+          <p id="pb-verdict" class="tf-verdict" aria-live="polite">The frame reads clean, and its seal holds.</p>
+          <button id="pb-reset" class="btn" type="button">Put it back</button>
+        </div>
+        <figcaption>The program, <code>plate</code>, keeps the plate at seven scales and answers 1,008 reads with 3,025 frames: each block's heat as one frame, its heat flow as a vector frame over a data frame. It checks every seal, handle and value, and refuses all 64 frames it damages. <span id="pb-bound">The stream opens with a binding to the table its handles name.</span> The page reads the same frames here, with nothing sent anywhere. <code>@epist</code>, <code>@joule</code> and <code>@sense</code> are empty in these frames: the store is exact, nothing is metered, and no sensor made the field.</figcaption>
       </figure>
-      <figure>
-        <svg class="turn" viewBox={turnBox} role="img" aria-labelledby="ts-t">
-          <title id="ts-t">Velocities left as plain numbers: the coloured arrows point away from the grey arrows of the turned move.</title>
-          <path class="t-truth" d={truthA.line} /><path class="t-truth-h" d={truthA.head} />
-          <path class="t-bad" d={scaA.line} /><path class="t-bad-h" d={scaA.head} />
+    </section>
+
+    <!-- 6 · Perspective -->
+    <section class="band" id="view-sec" aria-labelledby="vw-title">
+      <div class="lead">
+        <h2 id="vw-title">A view is a step of evaluation.</h2>
+        <p>Turning, zooming or choosing a form is part of running the program, not a copy of the data. Each channel follows its own rule: a velocity turns with the view, and a density keeps its value.</p>
+      </div>
+      <figure class="stage">
+        <svg id="view" class="view-fig" viewBox="0 -30 1000 500" role="img" aria-labelledby="view-t">
+          <title id="view-t">Two panels of the same field. On the right the view turns a quarter: the points move with it and every velocity arrow turns with it. Dashed red arrows show where the velocities would point if they were left as plain numbers.</title>
         </svg>
-        <figcaption><span class="no">Left as plain numbers</span> Wrong on {qt.scalarBad} of {qt.rows.length} cells</figcaption>
+        <figcaption>Illustrative. Left, a field as given; right, the same field seen a quarter turned. The dashed red arrows are what plain numbers would give. In Λ*, a velocity turned as a vector is right on 104 of 104 cells, and left as plain numbers it is wrong on all 104.</figcaption>
       </figure>
-    </div>
-    <ul class="points">
-      <li><strong>It crosses a boundary whole.</strong> Written out as 64-byte frames, the velocity reads back exactly and still turns right. Grouped into one value, it refuses every damaged stream (<a href="runs.html#vectors">vectors</a>).</li>
-    </ul>
-    <p class="note">Arrows are the average motion of the labels in each 16 × 16 cell of the move, seen through a quarter turn. Grey is the turned move worked out directly. <a href="runs.html#flux">The flux test</a> makes this comparison in Λ*; this page makes it again from the test's record.</p>
-  </section>
+    </section>
 
-  <!-- 5 · Schedule -->
-  <section class="band" id="order" aria-labelledby="or-title">
-    <div class="lead">
-      <h2 id="or-title">Order changes the cost, never the answer.</h2>
-      <p>How a store is walked is a schedule, not part of the meaning. The same values from the same sparse tree cost 0.18 to 22.19 words each, by the order they are read in.</p>
-    </div>
-    <figure class="stage narrow bars" aria-labelledby="bars-c">
-      <ol class="bar-list">
-        {orders.map((o) => (
-          <li>
-            <span class="bar-l">{o.label}</span>
-            <svg class="bar-t" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <rect class={o.v < 1 ? 'b-less' : 'b-more'} x={Math.min(X(o.v), one)} y="4" width={Math.abs(X(o.v) - one)} height="16" />
-              <line class="b-one" x1={one} y1="0" x2={one} y2="24" />
-            </svg>
-            <span class="bar-v">{fmt(o.v, 2)}</span>
-          </li>
-        ))}
-      </ol>
-      <p class="bar-key"><span class="b-one-k">The line is a plain array: 1 word a value.</span> Left of it costs less; right of it costs more. The scale is logarithmic.</p>
-      <figcaption id="bars-c">Words of 8 bytes read per value, from <a href="runs.html#stores">the stores test</a>. These are counts, the same on every machine.</figcaption>
-    </figure>
-    <ul class="points">
-      <li><strong>Same values every time.</strong> Sixteen random views, each read in five orders, give the same values in every order.</li>
-      <li><strong>The view chooses the order.</strong> Under a shifted view, Morton order costs 2.11 words a value against row order's 1.04. The cheapest order is chosen after the view.</li>
-      <li><strong>Words are not time.</strong> <a href="runs.html#timing">Timed</a> on one machine, the tree stays in cache and time follows the instructions run. In Morton order it takes about as long as the plain array, and a random point read takes two to three plain reads.</li>
-    </ul>
-  </section>
+    <!-- 7 · Identity -->
+    <section class="band soft" id="worlds-sec" aria-labelledby="wd-title">
+      <div class="lead">
+        <h2 id="wd-title">Every part keeps its name.</h2>
+        <p>Identity is a label a part carries, never a place it happens to be. Two paths may cross in space. They never meet in spacetime.</p>
+      </div>
+      <figure class="stage narrow">
+        <svg id="worlds" class="worlds-fig" viewBox="100 10 820 540" role="img" aria-labelledby="worlds-t">
+          <title id="worlds-t">Seen from above, two parts, a and b, move along straight paths that cross at one point, marked with a ring. Below, a line of time marks when each passes that point: a first, b later. They are at the same place at different times, so they never meet.</title>
+        </svg>
+        <figcaption>Illustrative: one point of space, passed at two times. In Λ*, one check over all 8,128 pairs of 128 labels proves that none ever meet at one time, while 90 of their paths cross in space.</figcaption>
+      </figure>
+    </section>
 
-  <!-- 6 · Provenance -->
-  <section class="band soft" id="names" aria-labelledby="nm-title">
-    <div class="lead">
-      <h2 id="nm-title">Every read says where it came from.</h2>
-      <p>Each read gets a 16-bit handle into a table that says which form, which perspective, which scale and which path produced it, under which version of the program.</p>
-    </div>
-    <div class="stage narrow table-wrap">
-      <table class="prov">
-        <caption>The resolution table of the flux test, in the order the rows were first used. Version 1 on every row.</caption>
-        <thead><tr><th scope="col">Handle</th><th scope="col">Form</th><th scope="col">Perspective</th><th scope="col">Scale</th><th scope="col">Path</th></tr></thead>
-        <tbody>
-          {rows.map((r) => <tr class={r[0] === '5' || r[0] === '6' ? 'twin' : undefined}><th scope="row">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td><td>{r[3]}</td><td>{r[4]}</td></tr>)}
-        </tbody>
-      </table>
-      <p class="note">Handles 5 and 6 name the same values reached by two paths, and they differ: how a value was reached is part of its name. The test hashes the table (SHA-256 <code>685b6e08…</code>), so the table can be part of the continuum's identity.</p>
-      <p class="note">As the program changes, rows are only added, so an old handle keeps its meaning. A stream of handles is bound to the table it was written against: read against the wrong table, 5,148 frames were misread without the binding, and none with it (<a href="runs.html#versions">versions</a>).</p>
-    </div>
-  </section>
+    <!-- 8 · Schedule -->
+    <section class="band" id="order-sec" aria-labelledby="or-title">
+      <div class="lead">
+        <h2 id="or-title">Any order. One answer.</h2>
+        <p>How a field is walked is a schedule, not part of its meaning. Every order gives the same values. Only the cost changes.</p>
+      </div>
+      <figure class="stage narrow order-wrap">
+        <svg id="order" class="order-fig" viewBox="30 10 292 292" role="img" aria-labelledby="order-t">
+          <title id="order-t">An 8 by 8 grid walked three ways in turn: cell by cell at random, row by row, and in Morton order, a Z-shaped curve that keeps neighbours together.</title>
+        </svg>
+        <div class="order-read" aria-live="off">
+          <p class="order-name" id="order-name">Row order</p>
+          <p class="order-words"><strong id="order-words">1.05</strong> words read per value</p>
+          <p class="order-same">The values read: the same in every order.</p>
+        </div>
+        <figcaption>Illustrative walk on 8 × 8. The counts are read by a Λ* program on a 64 × 64 field, in 8-byte words. Timed on one machine, counts are not times: the store stays in cache, and time follows the instructions run.</figcaption>
+      </figure>
+    </section>
 
-  <!-- 7 · Close -->
-  <section class="close" aria-labelledby="cl-title">
-    <p class="mark small" aria-hidden="true"><span>Λ</span><i>*</i></p>
-    <h2 id="cl-title">Read what runs.</h2>
-    <p>Each test prints what it checked. The next page has that output, unedited, what each test does not show, and the data these pictures are drawn from. Energy: Not measured.</p>
-    <div class="ctas center">
-      <a class="btn primary" href="runs.html">What runs</a>
-      <a class="btn" href="https://lambdastar.org">Λ* itself</a>
-    </div>
-  </section>
+    <!-- 9 · Close -->
+    <section class="close" aria-labelledby="cl-title">
+      <p class="mark small" aria-hidden="true"><span>Λ</span><i>*</i></p>
+      <h2 id="cl-title">Everything a value carries, at every point of space.</h2>
+      <p>Λ* keeps everything a value carries whole, down to the silicon. Λ* Spacetime keeps it whole across space, scale and time.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://lambdastar.org">Read the language</a>
+        <a class="btn" href="https://github.com/openIE-dev/lambda-star">The repository</a>
+      </div>
+    </section>
 </Layout>
 
 <script>
-  import '../scripts/space.js';
+  import '../scripts/probe.js';
 </script>

@@ -1,20 +1,21 @@
 ---
+import '../styles/site.css';
 import '../styles/st.css';
 
 interface Props {
   title: string;
   description: string;
-  page: 'spacetime' | 'runs';
+  page: 'spacetime';
+  bodyClass?: string;
 }
-const { title, description, page } = Astro.props;
-const canonical = new URL(page === 'spacetime' ? '/' : `/${page}.html`, Astro.site).href;
+const { title, description, page, bodyClass } = Astro.props;
+const canonical = new URL('/', Astro.site).href;
 const nav = [
   { id: 'spacetime', href: 'index.html', label: 'Spacetime' },
-  { id: 'runs', href: 'runs.html', label: 'What runs' },
 ];
 const main = 'https://lambdastar.org';
 const repo = 'https://github.com/openIE-dev/lambda-star';
-const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext x=%222%22 y=%2252%22 font-size=%2252%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%231b1b1d%22%3E%CE%9B%3C/text%3E%3Ctext x=%2236%22 y=%2240%22 font-size=%2236%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%230f9a96%22%3E*%3C/text%3E%3C/svg%3E";
+const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext x=%222%22 y=%2252%22 font-size=%2252%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%231b1b1d%22%3E%CE%9B%3C/text%3E%3Ctext x=%2236%22 y=%2240%22 font-size=%2236%22 font-family=%22Helvetica,Arial%22 font-weight=%22700%22 fill=%22%23dc4f37%22%3E*%3C/text%3E%3C/svg%3E";
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -32,9 +33,11 @@ const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 v
   <meta property="og:type" content="website">
   <meta property="og:url" content={canonical}>
   <link rel="icon" href={icon}>
+  <slot name="head" />
 </head>
-<body>
+<body class={bodyClass}>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="scroll-line" aria-hidden="true"></div>
 
   <header class="top">
     <div class="top-in">
@@ -42,6 +45,7 @@ const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 v
       <nav aria-label="Primary">
         {nav.map((n) => <a href={n.href} aria-current={n.id === page ? 'page' : undefined}>{n.label}</a>)}
         <a href={main}>Λ*</a>
+        <a class="wide-only" href={repo}>Repository</a>
       </nav>
     </div>
   </header>
@@ -63,5 +67,9 @@ const icon = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 v
       <p>Copyright © 2026 Voyage Tracable, LLC.</p>
     </div>
   </footer>
+  <script>
+    import { boot } from '../scripts/scenes.js';
+    boot();
+  </script>
 </body>
 </html>

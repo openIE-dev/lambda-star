@@ -1,26 +1,27 @@
 # Design notes: spacetime.lambdastar.org
 
-**Brief.** For: engineers and researchers arriving from lambdastar.org, or sent a link. It must make them understand
-one thing: a whole space (several forms, every scale, a name for every part) can be one Λ* value, and the first tests
-of that run today, exactly, on two code generators. The one action: read what runs.
+**The owner's rule (2026-12-09), after the first version was rejected.** The site speaks as lambdastar.org does, about
+the programming language: values, channels, the frame, the compiler. "A language is not its example. And its example
+must exemplify the nature of the language." The first version's subject was test data (a caterpillar becoming a
+butterfly). That was wrong.
 
-**Direction.** The main site's visual system, kept: white, the system font stack, the five channel colours, large
-centred section headings with a short lede, rounded white cards, the Λ* mark (its star in the flux teal here). Light
-only, like the main site (`color-scheme: light`).
+**So:**
+- **Structure and voice are lambdastar.org's.**
+  - A full-height hero with the mark, a one-line claim and "See how".
+  - Short declarative headings that carry the argument: "Every point carries six." "Most code flattens space." "One
+    value. Every scale." "Sixty-four bytes. Probe one." "A view is a step of evaluation." "Every part keeps its name."
+    "Any order. One answer."
+  - The pictures are illustrative scenes in that site's visual system, each a pure function of t.
+- **Each idea is pictured, then backed by a number from a program that runs,** stated in its caption.
+- **One worked example, chosen because it does what the language claims.** A read of space answers with a sealed
+  64-byte frame carrying its channels. The program `plate` writes those frames; the page reads them and lets the
+  reader flip a byte and see the seal refuse it, as lambdastar.org's "Touch one" does.
+- **No status page and no proof-record messaging (owner, 2026-12-09: "we don't need that status crap ... it is like
+  bad messaging").** No "research design", "proposed" or test inventories on the site; the record lives in the core
+  repository.
 
-**Departures from the main site, on purpose.**
-- The hero is content height and shows the evidence at first paint: the transport test's move, drawn from its own
-  record, is the dominant element. No full-screen hero, no scroll cue, no decorative backdrop.
-- One entrance: the move plays once when the page opens (not under reduced motion). Nothing else moves by itself.
-- Section headings and their short ledes (at most three lines) are centred, as on the main site; everything longer is
-  left-aligned. On phones the hero is heading, then the move, then the text, so the move is in the first screen.
-
-**Colour meaning.** The caterpillar is flux teal and the butterfly epist violet throughout; a crossing is tempo amber;
-wrong is joule red, always with a word or a mark beside it (✓ / ✕, "Not built", "Not measured", "Proposed").
-
-**Copy rules.** The Λ* public rules: name it only Λ*; no lineage; no novelty superlatives; no third-party product
-names; say only what runs, in the present tense; unmeasured things are "Not measured". Time and energy are not measured
-for any of this, and the pages say so.
-
-**Evidence rule.** A picture is drawn from a file a Λ* program wrote, or it is not on the page. The build refuses data
-that disagrees with the recorded run.
+**Copy rules.** The Λ* public rules:
+- name it only Λ*; no lineage; no novelty superlatives;
+- "can carry", not "knows";
+- no third-party product names (a processor model name is cut from one output, and the page says so);
+- what is not measured says so.
