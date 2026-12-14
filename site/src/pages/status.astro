@@ -6,16 +6,37 @@ import '../styles/eng.css';
     <section class="page-hero" aria-labelledby="pg-title">
       <p class="eyebrow">Proof record</p>
       <h1 id="pg-title">Status.</h1>
-      <p class="sub">Where Λ* stands, as of 6 December 2026, 1:23 PM (America/New_York).</p>
+      <p class="sub">Engineering results from 14 December 2026, with the earlier compiler record preserved below.</p>
       <ul class="tags" aria-label="Standing">
-        <li>Research language</li><li>Pre-release</li><li>Compiler record: run 48</li>
+        <li>Research language</li><li>Pre-release</li><li>Compiler run 71</li>
       </ul>
+    </section>
+
+    <section class="band soft" id="dec14" aria-labelledby="dec14-title">
+      <div class="lead">
+        <h2 id="dec14-title">A plate reading survives a restart.</h2>
+        <p>14 December 2026 · A program compiled inside Λk, the kernel written in Λ*, saved a new reading from the simulated plate. We restarted the virtual machine and checked what it could recover.</p>
+      </div>
+      <div class="cards2">
+        <div class="card-x">
+          <p class="kicker"><span class="pill ok">Compiler · run 71</span></p>
+          <h3>310 of 310 top-level checks passed.</h3>
+          <p>Seven bootstrap interpreters agreed. The guest suite recorded 1,370 passes and 35 skips. Those checks overlap with the top-level run.</p>
+        </div>
+        <div class="card-x">
+          <p class="kicker"><span class="pill">Recovery · separate experiment</span></p>
+          <h3>One block, two snapshots.</h3>
+          <p>Before the final directory flush, the recovered live reading was 2,512. After the flush, it was 15,802. The values are simulated heat totals for the same four-by-four block at ticks 8 and 64.</p>
+        </div>
+      </div>
+      <p class="aside">This experiment covers one writer and two restart points on a virtual machine. Physical boot, concurrent publication and energy measurements remain open.</p>
+      <div class="ctas"><a class="btn" href="https://spacetime.lambdastar.org/#probe-sec">Explore the plate</a></div>
     </section>
 
     <section class="band" id="gates" aria-labelledby="ga-title">
       <div class="lead">
-        <h2 id="ga-title">Current gates.</h2>
-        <p>A passing suite is not a production release, and it does not upgrade an evidence grade. Where a measurement has not been taken, this page says so.</p>
+        <h2 id="ga-title">Archive · 6 December 2026.</h2>
+        <p>The following nine checks, hashes and build dependencies describe run 48. They remain here as a dated baseline.</p>
       </div>
 
       <div class="tally" role="img" aria-label="Nine gates: four pass, three partial, one pending, one goal not yet met.">
@@ -81,7 +102,7 @@ import '../styles/eng.css';
     <section class="band soft" id="hashes" aria-labelledby="ha-title">
       <div class="lead">
         <h2 id="ha-title">Hashes from run 48.</h2>
-        <p>SHA-256 identities of the current compiler record. Logs and binaries come in a later drop.</p>
+        <p>SHA-256 identities recorded on 6 December 2026.</p>
       </div>
       <figure class="stage narrow">
         <svg id="chain" class="chain" viewBox="0 0 1000 170" role="img" aria-labelledby="ch-t">
@@ -115,8 +136,8 @@ import '../styles/eng.css';
 
     <section class="band soft" id="path" aria-labelledby="pa-title">
       <div class="lead">
-        <h2 id="pa-title">The transitional path.</h2>
-        <p>The zero-C/C++ rule is a design requirement, and the path today violates it. Each known dependency is recorded with a replacement plan, not claimed as fixed.</p>
+        <h2 id="pa-title">Run 48 build dependencies.</h2>
+        <p>The independent build remains a design requirement. These dependencies were recorded for run 48.</p>
       </div>
       <ul class="deps" aria-label="Known host-side dependencies">
         <li>CPython host for the frozen seed and the interpreter matrix</li>

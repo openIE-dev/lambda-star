@@ -11,6 +11,10 @@
 
 The plate is a simulation. Its seal lets you check whether the bytes changed. A physical measurement would also need a sensor, a calibration and a record of when the reading was taken.
 
+## Engineering update · 14 December 2026
+
+Compiler run 71 passed all 310 top-level checks. A separate experiment recovered a simulated plate reading after a restart of Λk in a virtual machine. The [dated results](https://lambdastar.org/status.html#dec14) describe both restart points and the limits of that test. Physical boot remains open.
+
 ## What fits in a frame?
 
 A Λ* frame is 64 bytes. Five fields describe structure (`@root`), representation and precision (`@flux`), evidence (`@epist`), time (`@tempo`) and energy (`@joule`). A sixth channel, `@sense`, shares those fields to describe the link to the physical world. The bit-level foundation is the [Universal Coding Basis v2.3.0](https://github.com/openIE-dev/universal-coding-basis/tree/v2.3.0).
