@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import '../styles/eng.css';
 ---
-<Layout title="Λ* — for engineers" description="Inside Λ* (Lambda Star): the six channels, the 64-byte frame, energy as a checked type, a live frame reader, and a compiler anyone can rebuild. Research language, pre-release." page="engineers" bodyClass="sub-page">
+<Layout title="Λ* — for engineers" description="Inside Λ* (Lambda Star): the six channels, the 64-byte frame, energy as a checked type, a live frame reader, and the compiler reproducibility record. Research language, pre-release." page="engineers" bodyClass="sub-page">
 
     <section class="page-hero" aria-labelledby="pg-title">
       <p class="eyebrow">For engineers</p>
@@ -27,7 +27,7 @@ import '../styles/eng.css';
       <ul class="chan-cards">
         <li style="--c:var(--root);--ci:var(--root-ink)"><code>@root</code><p>Structure, layout and units: placement, alignment, ABI and dimension tags.</p></li>
         <li style="--c:var(--flux);--ci:var(--flux-ink)"><code>@flux</code><p>Representation and precision: bit depth, exact or stochastic forms, and what gives when a ceiling binds.</p></li>
-        <li style="--c:var(--epist);--ci:var(--epist-ink)"><code>@epist</code><p>Four-valued evidence. <code>commit</code> proceeds only when evidence is affirmed; it does not guess.</p></li>
+        <li style="--c:var(--epist);--ci:var(--epist-ink)"><code>@epist</code><p>Evidence can be missing, affirmative, negative or conflicting. The design goal is to require affirmation before an irreversible action.</p></li>
         <li style="--c:var(--tempo);--ci:var(--tempo-ink)"><code>@tempo</code><p>Causal order, deadlines and coupling: what must follow what, and what late means.</p></li>
         <li style="--c:var(--joule);--ci:var(--joule-ink)"><code>@joule</code><p>Energy ceilings and meter class, as a type-level bound: estimated, reported or measured.</p></li>
         <li class="sense" style="--c:var(--sense);--ci:var(--sense-ink)"><code>@sense</code><p>The physical signal chain: transduce, sample, reduce, actuate. A sixth channel in the language, packed into the existing five fields of the 64-byte frame; it does not add a sixth word.</p></li>
@@ -155,7 +155,7 @@ import '../styles/eng.css';
     <!-- Trust -->
     <section class="band" id="trust" aria-labelledby="tr-title">
       <div class="lead">
-        <h2 id="tr-title">A compiler anyone can rebuild.</h2>
+        <h2 id="tr-title">A compiler that rebuilds itself.</h2>
         <p>The self-hosted compiler rebuilds itself to a fixed point, and the result is reproduced across seven interpreters.</p>
       </div>
       <figure class="stage narrow">

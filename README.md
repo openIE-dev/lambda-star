@@ -1,33 +1,27 @@
-# Lambda Star (Λ*)
+# Lambda Star (Λ*) and Spacetime
 
-Lambda Star is a programming language in which energy, authority, and evidence are part of the program, and are checked by the compiler. It is a research language, still in pre-release.
+Λ* is a research programming language for expressing what a computation may do, how much energy it may use and what evidence supports its results. Spacetime explores how a program can read the same physical field at several scales.
 
-The design treats C and C++ as special cases: the goal is that anything those languages can express is expressible in Λ*, and that Λ* adds constructs they do not have as first-class values — energy budgets, capabilities, and deterministic, evidence-gated effects. The bit-level foundation is the Universal Coding Basis (UCB) v2.3.0 64-atom nucleus. Programs are serialized in the 64-byte LIQB1 wire format, which is the canonical serialization, not an afterthought. Six phase-locked channels — `@root`, `@flux`, `@epist`, `@tempo`, `@joule`, and `@sense` — are native language constructs. The 64-byte frame holds them in five channel fields; `@sense`, the physical signal chain, is packed into those existing fields and does not add a sixth word.
+## Try the two demos
 
-This repository is the public home of Λ*. The first drop is this README and the [language site](docs/index.html). The specification, compiler, and proofs will be promoted here in later, tagged steps.
+| Demo | What to try |
+|---|---|
+| [Λ* frame reader](https://lambdastar.org/engineers.html#reader) | Pick a sample and inspect how a 64-byte frame encodes its value and context. The reader runs in your browser. |
+| [Spacetime heat plate](https://spacetime.lambdastar.org/#probe-sec) | Select a block to read its heat and flow. Flip a byte and watch the integrity check fail. |
 
-**Site:** [lambdastar.org](https://lambdastar.org/), also at [openie-dev.github.io/lambda-star](https://openie-dev.github.io/lambda-star/). Sources are in [`site/`](site/) (Astro, with the frame reader in Rust compiled to WebAssembly); [`docs/`](docs/) is the built output that both are served from.
+The plate is a simulation. Its seal lets you check whether the bytes changed. A physical measurement would also need a sensor, a calibration and a record of when the reading was taken.
 
-## Status
+## What fits in a frame?
 
-Λ* is a research language and is pre-release. It is not a production toolchain.
+A Λ* frame is 64 bytes. Five fields describe structure (`@root`), representation and precision (`@flux`), evidence (`@epist`), time (`@tempo`) and energy (`@joule`). A sixth channel, `@sense`, shares those fields to describe the link to the physical world. The bit-level foundation is the [Universal Coding Basis v2.3.0](https://github.com/openIE-dev/universal-coding-basis/tree/v2.3.0).
 
-As of 6 December 2026 (America/New_York):
+## Explore the project
 
-- The self-reproducing compiler chain has a current record of **202 / 202** tests passing (run 48, finished 1:23 PM). The compiler rebuilds itself to a fixed point, and that result was identical across seven independent interpreters.
-- A firmware loader and a microkernel written in Λ* boot in an emulator. They have not been run on hardware.
-- **Zero C or C++ in the build or run path** is a design rule, including the host of the bootstrap seed. The path today is transitional and does not yet meet that rule.
-- Energy is a first-class, typed constraint, with evidence grades `est_j`, `reported_j`, and `measured_j`. Experiments at the `reported_j` grade exist. **`measured_j` results are pending.**
+- [Language overview](https://lambdastar.org/) and [engineering notes](https://lambdastar.org/engineers.html)
+- [Dated results and evidence grades](https://lambdastar.org/status.html)
+- [Language site and frame reader](https://github.com/openIE-dev/lambda-star/tree/main/site) and [Spacetime demo and sample data](https://github.com/openIE-dev/lambda-star/tree/spacetime/spacetime)
 
-The [status page](https://openie-dev.github.io/lambda-star/status.html) lists these gates with dates. Full artifacts will be promoted later.
-
-## How this repo grows
-
-Λ* follows an open-core model in the spirit of Zig: development proceeds in a private core, and this public repository receives work only when it is ready to stand in public.
-
-Each promotion is gated and tagged. An item is copied here when it is listed for release, when its checks pass, and when it meets the project's public rules — among them, that the language is named only as Λ* / Lambda Star, and that a claim carries its evidence grade. The public tree is meant to show the language getting better, with evidence behind each step, not a live dump of work in progress.
-
-Later promotions are expected to include the language specification and grammar, the LIQB1 frame format and its conformance tests, a public decision log, and compiler and energy proof artifacts.
+Development of both projects continues privately. This repository showcases selected demonstrations and dated results. Before release, each promotion requires checks, a tag and an evidence grade for each claim. Λ* is pre-release.
 
 ## License
 

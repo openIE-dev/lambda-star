@@ -1,0 +1,4 @@
+# Both binaries come from platform packages. This static site needs no install hooks.
+allowBuilds:
+  esbuild: false
+  sharp: false
